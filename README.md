@@ -21,10 +21,10 @@ Derived from those totals (724,767 ÷ 10,996 ≈ 65.9, and 724,767 ÷ 16,055 ≈
 
 Three landing pages produced from the same prompt. Click a screenshot to open the live page.
 
-| Ubiquitous AI — Synapse Labs | TinyCrew — Obsidian Labs | Output C (model label pending) — Meridian AI Lab |
+| Ubiquitous AI — Synapse Labs | TinyCrew — Obsidian Labs | Claude — Meridian AI Lab |
 | :---: | :---: | :---: |
-| [![Ubiquitous AI — Synapse Labs](assets/ubiquitous-output.png)](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/ubiquitous-output.html) | [![TinyCrew — Obsidian Labs](assets/tinycrew-output.png)](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/tinycrew-output.html) | [![Output C (model label pending) — Meridian AI Lab](assets/meridian-ai-lab-sales-site.png)](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/meridian-ai-lab-sales-site.html) |
-| [Live page](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/ubiquitous-output.html) · [HTML](site/ubiquitous-output.html) | [Live page](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/tinycrew-output.html) · [HTML](site/tinycrew-output.html) | [Live page](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/meridian-ai-lab-sales-site.html) · [HTML](site/meridian-ai-lab-sales-site.html) |
+| [![Ubiquitous AI — Synapse Labs](assets/ubiquitous-output.png)](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/ubiquitous-output.html) | [![TinyCrew — Obsidian Labs](assets/tinycrew-output.png)](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/tinycrew-output.html) | [![Claude — Meridian AI Lab](assets/claude-output.png)](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/claude-output.html) |
+| [Live page](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/ubiquitous-output.html) · [HTML](site/ubiquitous-output.html) | [Live page](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/tinycrew-output.html) · [HTML](site/tinycrew-output.html) | [Live page](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/claude-output.html) · [HTML](site/claude-output.html) |
 
 
 ## Run it yourself
@@ -61,4 +61,4 @@ The checker lives on [Rock Bench](https://rockbench.dev). Ubiquitous AI is at [u
 - [This repo's demo page](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/)
 - [Ubiquitous AI — Synapse Labs](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/ubiquitous-output.html) ([HTML](site/ubiquitous-output.html))
 - [TinyCrew — Obsidian Labs](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/tinycrew-output.html) ([HTML](site/tinycrew-output.html))
-- [Output C (model label pending) — Meridian AI Lab](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/meridian-ai-lab-sales-site.html) ([HTML](site/meridian-ai-lab-sales-site.html))
+- [Claude — Meridian AI Lab](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/claude-output.html) ([HTML](site/claude-output.html))
