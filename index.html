@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude vs Ubiquitous AI vs TinyCrew — Token Efficiency Benchmark</title>
+  <meta name="description" content="Same prompt, blind test: Claude 729K tokens vs Ubiquitous AI 16K vs TinyCrew 10K.">
+  <link rel="canonical" href="https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/">
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --panel: #14171c;
+      --line: #2a3038;
+      --text: #f4f1ea;
+      --muted: #9aa3ad;
+      --accent: #d7ff3f;
+      --warn: #ff6b4a;
+      --card: #1a1e24;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header, main, footer { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    header { padding: 48px 0 24px; }
+    .kicker {
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 56px);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin: 0 0 16px;
+    }
+    .lead { color: var(--muted); font-size: 18px; max-width: 46rem; margin: 0 0 28px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 36px; }
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #111;
+      font-weight: 700;
+      padding: 12px 18px;
+      border-radius: 999px;
+      text-decoration: none;
+    }
+    .btn:hover { text-decoration: none; filter: brightness(1.05); }
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px 22px 18px;
+    }
+    .card .system { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
+    .card .num {
+      font-size: clamp(32px, 4vw, 48px);
+      font-weight: 750;
+      letter-spacing: -0.04em;
+      margin: 0;
+    }
+    .card .note { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+    .card.worst { border-color: rgba(255, 107, 74, 0.45); }
+    .card.worst .num { color: var(--warn); }
+    .derived {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0 0 40px;
+    }
+    h2 { font-size: 22px; letter-spacing: -0.02em; margin: 0 0 12px; }
+    .embed-wrap {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 48px;
+    }
+    .embed-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 14px;
+    }
+    iframe {
+      display: block;
+      width: 100%;
+      height: min(90vh, 1100px);
+      min-height: 720px;
+      border: 0;
+      background: #fff;
+    }
+    footer {
+      padding: 0 0 48px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    footer nav { display: flex; flex-wrap: wrap; gap: 14px 20px; margin-top: 8px; }
+    @media (max-width: 800px) {
+      .grid { grid-template-columns: 1fr; }
+      iframe { min-height: 560px; height: 80vh; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="kicker">Token efficiency benchmark</p>
+    <h1>Claude vs Ubiquitous AI vs TinyCrew</h1>
+    <p class="lead">Same prompt, blind test. These token counts are from Ryan Jordan’s run. Claude was the slowest and the worst in this run.</p>
+    <div class="actions">
+      <a class="btn" href="https://rockbench.dev/tool.html" target="_blank" rel="noopener">Run it yourself</a>
+      <a class="btn btn-secondary" href="https://rockbench.dev" target="_blank" rel="noopener">Rock Bench</a>
+      <a class="btn btn-secondary" href="https://www.ubiquitousai.dev/" target="_blank" rel="noopener">Ubiquitous AI</a>
+    </div>
+    <div class="grid">
+      <article class="card worst">
+        <p class="system">Claude</p>
+        <p class="num">729,000</p>
+        <p class="note">Tokens used · slowest and worst in this run</p>
+      </article>
+      <article class="card">
+        <p class="system">Ubiquitous AI</p>
+        <p class="num">16,000</p>
+        <p class="note">Tokens used</p>
+      </article>
+      <article class="card">
+        <p class="system">TinyCrew</p>
+        <p class="num">10,000</p>
+        <p class="note">Tokens used</p>
+      </article>
+    </div>
+    <p class="derived">Derived from those counts (729,000 ÷ 10,000 and 729,000 ÷ 16,000): Claude used about 72.9× the tokens of TinyCrew, and about 45.6× the tokens of Ubiquitous AI.</p>
+  </header>
+  <main>
+    <h2>Live checker</h2>
+    <div class="embed-wrap">
+      <div class="embed-bar">
+        <span>Embedded from rockbench.dev/tool.html</span>
+        <a href="https://rockbench.dev/tool.html" target="_blank" rel="noopener">Open the live benchmark</a>
+      </div>
+      <iframe src="https://rockbench.dev/tool.html" title="Rock Bench live checker" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </main>
+  <footer>
+    <p>Blind test · same prompt for every system · no answers given in advance · independently verified · deterministically hashed with SHA-256.</p>
+    <nav>
+      <a href="https://github.com/ryanjordan11/claude-versus-ubiquitous-versus-tinycrew">GitHub repo</a>
+      <a href="https://github.com/ryanjordan11/the-rock-benchmark">Rock Benchmark repo</a>
+      <a href="https://rockbench.dev">rockbench.dev</a>
+      <a href="https://www.ubiquitousai.dev/">ubiquitousai.dev</a>
+    </nav>
+  </footer>
+</body>
+</html>
