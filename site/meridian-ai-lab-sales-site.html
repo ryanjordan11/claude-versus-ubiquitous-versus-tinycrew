@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Meridian AI Lab</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --panel: #141821;
+    --panel-2: #1b2130;
+    --text: #e8ecf4;
+    --muted: #9aa4b8;
+    --accent: #7c9cff;
+    --accent-2: #5ee0c4;
+    --danger: #ff7b7b;
+    --border: #262d3d;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
+  h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: -0.02em; }
+  h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+  h3 { font-size: 1.2rem; }
+  p { margin: 0 0 1em; color: var(--muted); }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  pre {
+    background: #0a0c11; border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px; overflow-x: auto; color: #cfe0ff; font-size: .9rem;
+  }
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 72px 0; }
+  .section-title { text-align: center; margin-bottom: 8px; }
+  .section-sub { text-align: center; max-width: 620px; margin: 0 auto 40px; }
+
+  /* Nav */
+  header.site {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(11, 13, 18, .85); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 10px; }
+  .brand:hover { text-decoration: none; }
+  .logo {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: conic-gradient(from 200deg, var(--accent), var(--accent-2), var(--accent));
+  }
+  .nav-links { display: flex; gap: 22px; }
+  .nav-links a { color: var(--muted); font-size: .95rem; }
+  .nav-links a.active, .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+  /* Buttons */
+  .btn {
+    display: inline-block; border: 1px solid transparent; cursor: pointer;
+    padding: 12px 22px; border-radius: 10px; font-weight: 600; font-size: .98rem;
+    background: var(--accent); color: #0b0d12; transition: transform .15s, opacity .15s;
+  }
+  .btn:hover { opacity: .9; text-decoration: none; transform: translateY(-1px); }
+  .btn.ghost { background: transparent; color: var(--text); border-color: var(--border); }
+  .btn.small { padding: 8px 14px; font-size: .88rem; }
+  .btn.full { width: 100%; text-align: center; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+  /* Hero */
+  .hero { padding: 96px 0 72px; text-align: center; position: relative; overflow: hidden; }
+  .hero::before {
+    content: ""; position: absolute; inset: -20% -10% auto; height: 520px; z-index: -1;
+    background: radial-gradient(closest-side, rgba(124,156,255,.35), transparent 70%),
+                radial-gradient(closest-side at 70% 40%, rgba(94,224,196,.25), transparent 70%);
+  }
+  .eyebrow {
+    display: inline-block; padding: 6px 14px; border-radius: 999px;
+    border: 1px solid var(--border); color: var(--accent-2); font-size: .85rem; margin-bottom: 20px;
+  }
+  .hero p.lead { font-size: 1.15rem; max-width: 640px; margin: 0 auto 32px; }
+  .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .stats { display: flex; gap: 48px; justify-content: center; margin-top: 56px; flex-wrap: wrap; }
+  .stat strong { display: block; font-size: 1.8rem; color: var(--text); }
+  .stat span { color: var(--muted); font-size: .9rem; }
+
+  /* Cards */
+  .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 28px;
+  }
+  .card .icon {
+    width: 40px; height: 40px; border-radius: 10px; background: var(--panel-2);
+    display: flex; align-items: center; justify-content: center; margin-bottom: 16px; font-size: 1.2rem;
+  }
+  .card p:last-child { margin-bottom: 0; }
+
+  /* Models */
+  .models { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .model {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 28px; display: flex; flex-direction: column;
+  }
+  .model.featured { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .tag {
+    align-self: flex-start; font-size: .75rem; padding: 3px 10px; border-radius: 999px;
+    background: var(--panel-2); color: var(--accent-2); margin-bottom: 14px;
+  }
+  .model ul { padding: 0; margin: 16px 0 24px; list-style: none; color: var(--muted); font-size: .95rem; }
+  .model li { padding: 6px 0; border-bottom: 1px dashed var(--border); }
+  .model li:last-child { border-bottom: none; }
+  .model .price { font-size: 1.6rem; font-weight: 700; color: var(--text); }
+  .model .price small { font-size: .9rem; color: var(--muted); font-weight: 400; }
+  .model .btn { margin-top: auto; }
+  table { width: 100%; border-collapse: collapse; margin-top: 40px; font-size: .95rem; }
+  th, td { text-align: left; padding: 14px 12px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 500; }
+  td { color: var(--text); }
+
+  /* Checkout */
+  .checkout { display: grid; gap: 28px; grid-template-columns: 1.4fr 1fr; align-items: start; }
+  @media (max-width: 820px) { .checkout { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: .9rem; color: var(--muted); margin-bottom: 6px; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 12px 14px; border-radius: 10px; font: inherit;
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .summary-line { display: flex; justify-content: space-between; margin: 10px 0; color: var(--muted); }
+  .summary-line.total { color: var(--text); font-weight: 700; border-top: 1px solid var(--border); padding-top: 14px; margin-top: 16px; }
+  .notice { font-size: .85rem; color: var(--muted); margin-top: 14px; }
+  .error { color: var(--danger); font-size: .9rem; min-height: 1.2em; margin: 8px 0 0; }
+  .success {
+    display: none; padding: 24px; border-radius: var(--radius);
+    background: rgba(94,224,196,.1); border: 1px solid var(--accent-2);
+  }
+  .success h3 { color: var(--accent-2); }
+
+  /* About */
+  .split { display: grid; gap: 40px; grid-template-columns: 1fr 1fr; align-items: center; }
+  @media (max-width: 820px) { .split { grid-template-columns: 1fr; } }
+  .values li { margin-bottom: 14px; color: var(--muted); }
+  .values strong { color: var(--text); }
+  .team { text-align: center; }
+  .avatar {
+    width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 14px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  }
+
+  /* Contact */
+  .contact-grid { display: grid; gap: 28px; grid-template-columns: 1fr 1.3fr; }
+  @media (max-width: 820px) { .contact-grid { grid-template-columns: 1fr; } }
+
+  /* Docs */
+  .docs-layout { display: grid; gap: 40px; grid-template-columns: 220px 1fr; }
+  @media (max-width: 820px) { .docs-layout { grid-template-columns: 1fr; } }
+  .docs-nav { position: sticky; top: 90px; align-self: start; display: flex; flex-direction: column; gap: 4px; }
+  .docs-nav a {
+    color: var(--muted); padding: 8px 12px; border-radius: 8px; font-size: .95rem;
+  }
+  .docs-nav a:hover, .docs-nav a.active { background: var(--panel); color: var(--text); text-decoration: none; }
+  .doc-block { margin-bottom: 48px; }
+  .doc-block h2 { font-size: 1.6rem; }
+
+  /* Footer */
+  footer.site { border-top: 1px solid var(--border); padding: 40px 0; color: var(--muted); font-size: .9rem; }
+  .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+
+  /* Pages */
+  .page { display: none; animation: fade .25s ease; }
+  .page.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .page-hero { padding: 72px 0 24px; text-align: center; }
+
+  @media (max-width: 720px) {
+    .nav-links { gap: 14px; font-size: .85rem; }
+    .brand span.name { display: none; }
+    .row2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="container nav">
+    <a class="brand" href="#home"><span class="logo"></span><span class="name">Meridian AI Lab</span></a>
+    <nav class="nav-links">
+      <a href="#models" data-route="models">Models</a>
+      <a href="#docs" data-route="docs">Docs</a>
+      <a href="#about" data-route="about">About</a>
+      <a href="#contact" data-route="contact">Contact</a>
+      <a href="#checkout/pro" data-route="checkout" class="btn small">Get started</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- HOME -->
+  <div class="page" id="page-home">
+    <section class="hero">
+      <div class="container">
+        <span class="eyebrow">Meridian Atlas 3 is now available</span>
+        <h1>Frontier models for<br />serious work.</h1>
+        <p class="lead">Meridian builds large language and vision models for developers, researchers and enterprise teams. Fast, reliable, and built with safety at the core.</p>
+        <div class="cta-row">
+          <a class="btn" href="#checkout/pro">Start building</a>
+          <a class="btn ghost" href="#models">Compare models</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><strong>200K</strong><span>Token context window</span></div>
+          <div class="stat"><strong>99.95%</strong><span>API uptime, last 12 months</span></div>
+          <div class="stat"><strong>48 ms</strong><span>Median time to first token</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <h2 class="section-title">Why teams choose Meridian</h2>
+        <p class="section-sub">One API for reasoning, writing, code and multimodal understanding, with the controls production systems need.</p>
+        <div class="grid">
+          <div class="card"><div class="icon">⚡</div><h3>Low latency</h3><p>Streaming responses and regional endpoints keep interactive products feeling instant.</p></div>
+          <div class="card"><div class="icon">🧠</div><h3>Strong reasoning</h3><p>Our flagship model handles multi-step analysis, long documents and complex code.</p></div>
+          <div class="card"><div class="icon">🔒</div><h3>Private by default</h3><p>Your inputs are not used for training. Data residency options are available on Enterprise plans.</p></div>
+          <div class="card"><div class="icon">🛠️</div><h3>Built for tools</h3><p>Native function calling, structured JSON output and batch processing for pipelines.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container" style="text-align:center">
+        <h2>Ready when you are.</h2>
+        <p class="section-sub">Start free with $5 in credits. No credit card required to explore.</p>
+        <div class="cta-row">
+          <a class="btn" href="#checkout/pro">Get an API key</a>
+          <a class="btn ghost" href="#docs">Read the docs</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODELS -->
+  <div class="page" id="page-models">
+    <div class="page-hero container">
+      <h1>Models</h1>
+      <p class="section-sub" style="margin:0 auto">Pick the model that fits your latency, quality and budget. Prices are per million tokens.</p>
+    </div>
+    <section style="padding-top:24px">
+      <div class="container">
+        <div class="models">
+          <div class="model">
+            <span class="tag">Starter</span>
+            <h3>Meridian Lite</h3>
+            <p>Fast and inexpensive for classification, extraction and high-volume chat.</p>
+            <ul>
+              <li>128K context</li><li>Streaming & JSON mode</li><li>Vision input</li>
+            </ul>
+            <div class="price">$0.25 <small>/ 1M input · $1.25 / 1M output</small></div>
+            <a class="btn ghost" href="#checkout/lite">Choose Lite</a>
+          </div>
+          <div class="model featured">
+            <span class="tag">Most popular</span>
+            <h3>Meridian Atlas 3</h3>
+            <p>Our flagship. Balanced reasoning, coding and long-document analysis.</p>
+            <ul>
+              <li>200K context</li><li>Tool use & function calling</li><li>Vision & PDF input</li><li>Extended thinking mode</li>
+            </ul>
+            <div class="price">$3.00 <small>/ 1M input · $15.00 / 1M output</small></div>
+            <a class="btn" href="#checkout/pro">Choose Atlas 3</a>
+          </div>
+          <div class="model">
+            <span class="tag">Research</span>
+            <h3>Meridian Atlas Ultra</h3>
+            <p>Maximum capability for hard problems, agentic workflows and scientific work.</p>
+            <ul>
+              <li>1M context</li><li>Priority throughput</li><li>Fine-tuning access</li><li>Dedicated support</li>
+            </ul>
+            <div class="price">Custom <small>contact sales</small></div>
+            <a class="btn ghost" href="#contact">Talk to sales</a>
+          </div>
+        </div>
+
+        <table>
+          <thead><tr><th>Model</th><th>Context</th><th>Modalities</th><th>Best for</th></tr></thead>
+          <tbody>
+            <tr><td>Meridian Lite</td><td>128K</td><td>Text, image</td><td>Routing, extraction, chat at scale</td></tr>
+            <tr><td>Meridian Atlas 3</td><td>200K</td><td>Text, image, PDF</td><td>Coding, analysis, agents</td></tr>
+            <tr><td>Meridian Atlas Ultra</td><td>1M</td><td>Text, image, PDF, audio</td><td>Research, long-horizon agents</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- CHECKOUT -->
+  <div class="page" id="page-checkout">
+    <div class="page-hero container">
+      <h1>Checkout</h1>
+      <p class="section-sub" style="margin:0 auto">Choose a plan and create your account. Demo only: no payment is processed on this page.</p>
+    </div>
+    <section style="padding-top:24px">
+      <div class="container">
+        <div class="checkout">
+          <form class="card" id="checkout-form" novalidate>
+            <h3>Your details</h3>
+            <div class="row2">
+              <div class="field"><label for="c-name">Full name</label><input id="c-name" autocomplete="name" /></div>
+              <div class="field"><label for="c-email">Work email</label><input id="c-email" type="email" autocomplete="email" /></div>
+            </div>
+            <div class="field">
+              <label for="c-org">Organization (optional)</label>
+              <input id="c-org" autocomplete="organization" />
+            </div>
+            <div class="field">
+              <label for="c-plan">Plan</label>
+              <select id="c-plan">
+                <option value="lite">Lite · $20 / month, 10M tokens included</option>
+                <option value="pro">Pro · $99 / month, 50M tokens included</option>
+                <option value="team">Team · $399 / month, 250M tokens included</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="c-billing">Billing cycle</label>
+              <select id="c-billing">
+                <option value="monthly">Monthly</option>
+                <option value="annual">Annual (save 20%)</option>
+              </select>
+            </div>
+            <h3 style="margin-top:24px">Payment (test mode)</h3>
+            <div class="field"><label for="c-card">Card number</label><input id="c-card" inputmode="numeric" placeholder="4242 4242 4242 4242" /></div>
+            <div class="row2">
+              <div class="field"><label for="c-exp">Expiry</label><input id="c-exp" placeholder="MM / YY" /></div>
+              <div class="field"><label for="c-cvc">CVC</label><input id="c-cvc" placeholder="123" /></div>
+            </div>
+            <p class="error" id="c-error" role="alert"></p>
+            <button class="btn full" type="submit">Place order</button>
+            <p class="notice">Demo page. Nothing is charged and no card data is sent anywhere.</p>
+          </form>
+
+          <aside>
+            <div class="card">
+              <h3>Order summary</h3>
+              <div class="summary-line"><span id="s-plan">Pro</span><span id="s-price">$99.00</span></div>
+              <div class="summary-line"><span>Tax (estimated)</span><span id="s-tax">$0.00</span></div>
+              <div class="summary-line total"><span>Total due today</span><span id="s-total">$99.00</span></div>
+            </div>
+            <div class="success card" id="c-success" style="margin-top:20px">
+              <h3>Thanks, you're in.</h3>
+              <p>Your API key is on its way to your inbox. Check your email to finish setup.</p>
+              <a class="btn small" href="#docs">Open the quickstart</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="page" id="page-about">
+    <div class="page-hero container">
+      <h1>About Meridian</h1>
+      <p class="section-sub" style="margin:0 auto">We are a research lab building AI systems that are capable, dependable and useful to people.</p>
+    </div>
+    <section style="padding-top:24px">
+      <div class="container split">
+        <div>
+          <h2>Our mission</h2>
+          <p>We believe powerful AI should be measurable, controllable and widely accessible. Our team publishes evaluation results, maintains clear usage policies and works with independent researchers to test our models before release.</p>
+          <p>Founded in 2023, Meridian has grown to a team of researchers, infrastructure engineers and product designers across three offices.</p>
+        </div>
+        <div class="card">
+          <h3>What we value</h3>
+          <ul class="values" style="padding-left:18px">
+            <li><strong>Rigor.</strong> We measure before we ship and share what we find.</li>
+            <li><strong>Safety.</strong> Evaluations, red-teaming and staged rollouts come first.</li>
+            <li><strong>Craft.</strong> We obsess over latency, reliability and clear documentation.</li>
+            <li><strong>Openness.</strong> We publish research papers and model cards.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+    <section>
+      <div class="container">
+        <h2 class="section-title">Leadership</h2>
+        <p class="section-sub">A sample team section. Replace with your real people and photos.</p>
+        <div class="grid">
+          <div class="card team"><div class="avatar"></div><h3>Avery Chen</h3><p>Chief Executive Officer</p></div>
+          <div class="card team"><div class="avatar"></div><h3>Jordan Okafor</h3><p>Head of Research</p></div>
+          <div class="card team"><div class="avatar"></div><h3>Priya Raman</h3><p>Head of Engineering</p></div>
+          <div class="card team"><div class="avatar"></div><h3>Sam Lindqvist</h3><p>Head of Safety</p></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- CONTACT -->
+  <div class="page" id="page-contact">
+    <div class="page-hero container">
+      <h1>Contact</h1>
+      <p class="section-sub" style="margin:0 auto">Questions about pricing, enterprise deployments or research partnerships? Send us a note.</p>
+    </div>
+    <section style="padding-top:24px">
+      <div class="container contact-grid">
+        <div class="card">
+          <h3>Get in touch</h3>
+          <p><strong style="color:var(--text)">Sales</strong><br />sales@example.com</p>
+          <p><strong style="color:var(--text)">Support</strong><br />support@example.com</p>
+          <p><strong style="color:var(--text)">Press</strong><br />press@example.com</p>
+          <p><strong style="color:var(--text)">Office</strong><br />100 Example Street, Suite 400<br />San Francisco, CA</p>
+          <p class="notice">Replace these placeholder details before launch.</p>
+        </div>
+        <form class="card" id="contact-form" novalidate>
+          <div class="row2">
+            <div class="field"><label for="k-name">Name</label><input id="k-name" autocomplete="name" /></div>
+            <div class="field"><label for="k-email">Email</label><input id="k-email" type="email" autocomplete="email" /></div>
+          </div>
+          <div class="field">
+            <label for="k-topic">Topic</label>
+            <select id="k-topic">
+              <option>Sales & pricing</option>
+              <option>Technical support</option>
+              <option>Research partnership</option>
+              <option>Press</option>
+            </select>
+          </div>
+          <div class="field"><label for="k-msg">Message</label><textarea id="k-msg" rows="6"></textarea></div>
+          <p class="error" id="k-error" role="alert"></p>
+          <button class="btn" type="submit">Send message</button>
+          <p class="success" id="k-success" style="margin-top:16px; display:none; color:var(--accent-2)">Thanks. We will reply within one business day.</p>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <!-- DOCS -->
+  <div class="page" id="page-docs">
+    <div class="page-hero container">
+      <h1>Documentation</h1>
+      <p class="section-sub" style="margin:0 auto">Everything you need to call Meridian models from your app.</p>
+    </div>
+    <section style="padding-top:24px">
+      <div class="container docs-layout">
+        <nav class="docs-nav">
+          <a href="#docs" data-doc="quickstart">Quickstart</a>
+          <a href="#docs" data-doc="auth">Authentication</a>
+          <a href="#docs" data-doc="messages">Messages API</a>
+          <a href="#docs" data-doc="streaming">Streaming</a>
+          <a href="#docs" data-doc="tools">Tool use</a>
+          <a href="#docs" data-doc="limits">Rate limits</a>
+        </nav>
+        <div>
+          <div class="doc-block" data-doc-section="quickstart">
+            <h2>Quickstart</h2>
+            <p>Install the SDK, set your key, and send your first request.</p>
+<pre>curl https://api.example.com/v1/messages \
+  -H "Authorization: Bearer $MERIDIAN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "atlas-3",
+    "max_tokens": 512,
+    "messages": [{"role": "user", "content": "Summarize this release in one line."}]
+  }'</pre>
+          </div>
+          <div class="doc-block" data-doc-section="auth">
+            <h2>Authentication</h2>
+            <p>Every request must include a secret API key in the <code>Authorization</code> header. Keep keys server-side and rotate them from the dashboard.</p>
+<pre>Authorization: Bearer sk_live_••••••••••••</pre>
+          </div>
+          <div class="doc-block" data-doc-section="messages">
+            <h2>Messages API</h2>
+            <p>Send a list of messages and receive a model response. Use <code>system</code> to set behavior and <code>temperature</code> to control variability.</p>
+<pre>{
+  "model": "atlas-3",
+  "max_tokens": 1024,
+  "temperature": 0.2,
+  "system": "You are a concise assistant.",
+  "messages": [
+    {"role": "user", "content": "Explain vector databases briefly."}
+  ]
+}</pre>
+          </div>
+          <div class="doc-block" data-doc-section="streaming">
+            <h2>Streaming</h2>
+            <p>Set <code>"stream": true</code> to receive tokens as server-sent events. This is recommended for chat interfaces.</p>
+          </div>
+          <div class="doc-block" data-doc-section="tools">
+            <h2>Tool use</h2>
+            <p>Describe your functions with a JSON schema. The model returns a structured call that your code executes and reports back.</p>
+<pre>{
+  "name": "get_weather",
+  "description": "Get current weather for a city",
+  "input_schema": {
+    "type": "object",
+    "properties": { "city": { "type": "string" } },
+    "required": ["city"]
+  }
+}</pre>
+          </div>
+          <div class="doc-block" data-doc-section="limits">
+            <h2>Rate limits</h2>
+            <p>Limits depend on your plan. Responses include <code>x-ratelimit-remaining</code> headers. Back off exponentially on HTTP 429 responses.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+</main>
+
+<footer class="site">
+  <div class="container foot">
+    <span>© 2026 Meridian AI Lab. All rights reserved.</span>
+    <span>
+      <a href="#models">Models</a> · <a href="#docs">Docs</a> · <a href="#about">About</a> · <a href="#contact">Contact</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    const ROUTES = ['home', 'models', 'checkout', 'about', 'contact', 'docs'];
+    const PLANS = {
+      lite:  { name: 'Lite',  price: 20,  label: 'Lite' },
+      pro:   { name: 'Pro',   price: 99,  label: 'Pro' },
+      team:  { name: 'Team',  price: 399, label: 'Team' }
+    };
+
+    function route() {
+      const raw = (location.hash || '#home').slice(1);
+      const parts = raw.split('/');
+      let page = parts[0] || 'home';
+      if (!ROUTES.includes(page)) page = 'home';
+
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const el = document.getElementById('page-' + page);
+      el.classList.add('active');
+
+      document.querySelectorAll('.nav-links a[data-route]').forEach(a => {
+        a.classList.toggle('active', a.dataset.route === page);
+      });
+
+      if (page === 'checkout') {
+        const plan = PLANS[parts[1]] ? parts[1] : 'pro';
+        document.getElementById('c-plan').value = plan;
+        updateSummary();
+      }
+      if (page === 'docs') highlightDoc();
+      window.scrollTo(0, 0);
+    }
+
+    function updateSummary() {
+      const plan = document.getElementById('c-plan').value;
+      const annual = document.getElementById('c-billing').value === 'annual';
+      const base = PLANS[plan].price;
+      const total = annual ? Math.round(base * 12 * 0.8) : base;
+      document.getElementById('s-plan').textContent =
+        PLANS[plan].name + (annual ? ' (annual)' : ' (monthly)');
+      document.getElementById('s-price').textContent = '$' + total.toFixed(2);
+      document.getElementById('s-total').textContent = '$' + total.toFixed(2);
+    }
+
+    document.getElementById('c-plan').addEventListener('change', updateSummary);
+    document.getElementById('c-billing').addEventListener('change', updateSummary);
+
+    document.getElementById('checkout-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const err = document.getElementById('c-error');
+      const name = document.getElementById('c-name').value.trim();
+      const email = document.getElementById('c-email').value.trim();
+      const card = document.getElementById('c-card').value.replace(/\s/g, '');
+      err.textContent = '';
+      if (!name) return (err.textContent = 'Please enter your name.');
+      if (!/^\S+@\S+\.\S+$/.test(email)) return (err.textContent = 'Please enter a valid work email.');
+      if (!/^\d{12,19}$/.test(card)) return (err.textContent = 'Enter a card number (test: 4242 4242 4242 4242).');
+      document.getElementById('checkout-form').style.display = 'none';
+      document.getElementById('c-success').style.display = 'block';
+    });
+
+    document.getElementById('contact-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const err = document.getElementById('k-error');
+      err.textContent = '';
+      const name = document.getElementById('k-name').value.trim();
+      const email = document.getElementById('k-email').value.trim();
+      const msg = document.getElementById('k-msg').value.trim();
+      if (!name || !email || !msg) return (err.textContent = 'Please fill in name, email and message.');
+      if (!/^\S+@\S+\.\S+$/.test(email)) return (err.textContent = 'Please enter a valid email.');
+      document.getElementById('k-success').style.display = 'block';
+      this.reset();
+    });
+
+    // Docs sidebar: scroll to the matching section and highlight it
+    function highlightDoc(key) {
+      const links = document.querySelectorAll('.docs-nav a[data-doc]');
+      links.forEach(a => a.classList.remove('active'));
+      const target = key || 'quickstart';
+      const link = document.querySelector('.docs-nav a[data-doc="' + target + '"]');
+      if (link) link.classList.add('active');
+      const section = document.querySelector('[data-doc-section="' + target + '"]');
+      if (section && key) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    document.querySelectorAll('.docs-nav a[data-doc]').forEach(a => {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        highlightDoc(this.dataset.doc);
+      });
+    });
+
+    window.addEventListener('hashchange', route);
+    route();
+  })();
+</script>
+</body>
+</html>

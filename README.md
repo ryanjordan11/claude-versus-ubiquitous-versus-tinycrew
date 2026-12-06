@@ -14,12 +14,12 @@ Derived from those counts (729,000 ÷ 10,000 and 729,000 ÷ 16,000): Claude used
 
 ## Same-prompt outputs
 
-Two landing pages produced from the same prompt. Click a screenshot to open the live page.
+Three landing pages produced from the same prompt. Click a screenshot to open the live page.
 
-| Output A: Synapse Labs | Output B: Obsidian Labs |
-| :---: | :---: |
-| [![Output A: Synapse Labs](assets/ai-model-lab-sales-site.png)](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/ai-model-lab-sales-site.html) | [![Output B: Obsidian Labs](assets/obsidian-labs-sales-site.png)](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/obsidian-labs-sales-site.html) |
-| [Live page](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/ai-model-lab-sales-site.html) · [HTML](site/ai-model-lab-sales-site.html) | [Live page](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/obsidian-labs-sales-site.html) · [HTML](site/obsidian-labs-sales-site.html) |
+| Output A: Synapse Labs | Output B: Obsidian Labs | Output C: Meridian AI Lab |
+| :---: | :---: | :---: |
+| [![Output A: Synapse Labs](assets/ai-model-lab-sales-site.png)](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/ai-model-lab-sales-site.html) | [![Output B: Obsidian Labs](assets/obsidian-labs-sales-site.png)](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/obsidian-labs-sales-site.html) | [![Output C: Meridian AI Lab](assets/meridian-ai-lab-sales-site.png)](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/meridian-ai-lab-sales-site.html) |
+| [Live page](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/ai-model-lab-sales-site.html) · [HTML](site/ai-model-lab-sales-site.html) | [Live page](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/obsidian-labs-sales-site.html) · [HTML](site/obsidian-labs-sales-site.html) | [Live page](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/meridian-ai-lab-sales-site.html) · [HTML](site/meridian-ai-lab-sales-site.html) |
 
 
 ## Run it yourself
@@ -55,3 +55,4 @@ The checker lives on [Rock Bench](https://rockbench.dev). Ubiquitous AI is at [u
 - [This repo's demo page](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/)
 - [Output A: Synapse Labs](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/ai-model-lab-sales-site.html) ([HTML](site/ai-model-lab-sales-site.html))
 - [Output B: Obsidian Labs](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/obsidian-labs-sales-site.html) ([HTML](site/obsidian-labs-sales-site.html))
+- [Output C: Meridian AI Lab](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/meridian-ai-lab-sales-site.html) ([HTML](site/meridian-ai-lab-sales-site.html))
