@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Claude vs Ubiquitous AI vs TinyCrew — Token Efficiency Benchmark</title>
-  <meta name="description" content="Same prompt, blind test: Claude 729K tokens vs Ubiquitous AI 16K vs TinyCrew 10K.">
+  <meta name="description" content="Same prompt, blind test: Claude 724,767 tokens vs Ubiquitous AI 16,055 vs TinyCrew 10,996.">
   <link rel="canonical" href="https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/">
   <style>
     :root {
@@ -82,6 +82,29 @@
     .card .note { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
     .card.worst { border-color: rgba(255, 107, 74, 0.45); }
     .card.worst .num { color: var(--warn); }
+    .totals-shot {
+      display: block;
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      margin: 0 0 28px;
+      background: var(--panel);
+    }
+    .totals {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0 0 12px;
+      font-size: 15px;
+    }
+    .totals th, .totals td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px 8px;
+      text-align: right;
+    }
+    .totals th:first-child, .totals td:first-child { text-align: left; }
+    .totals th { color: var(--muted); font-weight: 600; }
+    .totals .total { font-weight: 700; }
+    .caveat { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
     .derived {
       color: var(--muted);
       font-size: 14px;
@@ -129,30 +152,43 @@
   <header>
     <p class="kicker">Token efficiency benchmark</p>
     <h1>Claude vs Ubiquitous AI vs TinyCrew</h1>
-    <p class="lead">Same prompt, blind test. These token counts are from Ryan Jordan’s run. Claude was the slowest and the worst in this run.</p>
+    <img class="totals-shot" src="assets/token-totals.png" alt="Token totals from the usage log">
+    <p class="lead">Same prompt, blind test. Exact token counts from Ryan Jordan’s run, taken from <a href="https://github.com/ryanjordan11/claude-versus-ubiquitous-versus-tinycrew/blob/main/data/detail-16.csv">data/detail-16.csv</a>. Claude was the slowest and the worst in this run.</p>
     <div class="actions">
       <a class="btn" href="https://rockbench.dev/tool.html" target="_blank" rel="noopener">Run it yourself</a>
       <a class="btn btn-secondary" href="https://rockbench.dev" target="_blank" rel="noopener">Rock Bench</a>
       <a class="btn btn-secondary" href="https://www.ubiquitousai.dev/" target="_blank" rel="noopener">Ubiquitous AI</a>
     </div>
+    <table class="totals">
+      <thead>
+        <tr><th>System</th><th>Calls</th><th>Input</th><th>Output</th><th>Total</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Claude (claude-haiku-5-5)</td><td>12</td><td>709,714</td><td>15,053</td><td class="total">724,767</td></tr>
+        <tr><td>Ubiquitous AI</td><td>2</td><td>9,968</td><td>6,087</td><td class="total">16,055</td></tr>
+        <tr><td>TinyCrew</td><td>1</td><td>1,404</td><td>9,592</td><td class="total">10,996</td></tr>
+        <tr><td>All three</td><td>15</td><td>721,086</td><td>30,732</td><td class="total">751,818</td></tr>
+      </tbody>
+    </table>
+    <p class="caveat">TinyCrew's figure covers the single log row confirmed as this run.</p>
     <div class="grid">
       <article class="card worst">
         <p class="system">Claude</p>
-        <p class="num">729,000</p>
-        <p class="note">Tokens used · slowest and worst in this run</p>
+        <p class="num">724,767</p>
+        <p class="note">12 calls · 709,714 in · 15,053 out · slowest and worst in this run</p>
       </article>
       <article class="card">
         <p class="system">Ubiquitous AI</p>
-        <p class="num">16,000</p>
-        <p class="note">Tokens used</p>
+        <p class="num">16,055</p>
+        <p class="note">2 calls · 9,968 in · 6,087 out</p>
       </article>
       <article class="card">
         <p class="system">TinyCrew</p>
-        <p class="num">10,000</p>
-        <p class="note">Tokens used</p>
+        <p class="num">10,996</p>
+        <p class="note">1 call · 1,404 in · 9,592 out</p>
       </article>
     </div>
-    <p class="derived">Derived from those counts (729,000 ÷ 10,000 and 729,000 ÷ 16,000): Claude used about 72.9× the tokens of TinyCrew, and about 45.6× the tokens of Ubiquitous AI.</p>
+    <p class="derived">Derived from those totals (724,767 ÷ 10,996 ≈ 65.9, and 724,767 ÷ 16,055 ≈ 45.1): Claude used about 66× the tokens of TinyCrew, and about 45× the tokens of Ubiquitous AI.</p>
   </header>
   <main>
     <h2>Live checker</h2>

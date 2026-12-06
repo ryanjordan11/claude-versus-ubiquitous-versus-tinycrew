@@ -1,16 +1,21 @@
 # Claude vs Ubiquitous AI vs TinyCrew
 
-**Same prompt. Blind test.** Token counts from Ryan Jordan's run:
+![Token totals from the usage log](assets/token-totals.png)
 
-| System | Tokens used |
-| --- | ---: |
-| Claude | ~729,000 |
-| [Ubiquitous AI](https://www.ubiquitousai.dev/) | ~16,000 |
-| TinyCrew | ~10,000 |
+**Same prompt. Blind test.** Exact token counts from Ryan Jordan's run. Totals come from [`data/detail-16.csv`](data/detail-16.csv) (the original export was named `detail (16).csv`).
+
+| System | Calls | Input | Output | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Claude (claude-haiku-5-5) | 12 | 709,714 | 15,053 | **724,767** |
+| [Ubiquitous AI](https://www.ubiquitousai.dev/) | 2 | 9,968 | 6,087 | **16,055** |
+| TinyCrew | 1 | 1,404 | 9,592 | **10,996** |
+| All three | 15 | 721,086 | 30,732 | 751,818 |
+
+TinyCrew's figure covers the single log row confirmed as this run.
 
 Claude was the slowest and the worst in this run.
 
-Derived from those counts (729,000 ÷ 10,000 and 729,000 ÷ 16,000): Claude used about **72.9×** the tokens of TinyCrew, and about **45.6×** the tokens of Ubiquitous AI.
+Derived from those totals (724,767 ÷ 10,996 ≈ 65.9, and 724,767 ÷ 16,055 ≈ 45.1): Claude used about **66×** the tokens of TinyCrew, and about **45×** the tokens of Ubiquitous AI.
 
 ## Same-prompt outputs
 
