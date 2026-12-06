@@ -17,6 +17,12 @@ Claude was the slowest and the worst in this run.
 
 Derived from those totals (724,767 ÷ 10,996 ≈ 65.9, and 724,767 ÷ 16,055 ≈ 45.1): Claude used about **66×** the tokens of TinyCrew, and about **45×** the tokens of Ubiquitous AI.
 
+## Watch the test
+
+[![CLAUDE VS TINY CREW VS UBIQUITOUS (video)](https://img.youtube.com/vi/9i285IiSSLc/maxresdefault.jpg)](https://youtu.be/9i285IiSSLc)
+
+**[Watch the full screen recording on YouTube →](https://youtu.be/9i285IiSSLc)**
+
 ## Same-prompt outputs
 
 Three landing pages produced from the same prompt. Click a screenshot to open the live page.
