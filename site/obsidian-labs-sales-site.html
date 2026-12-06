@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151513">
+  <title>Obsidian Labs — Intelligence, made useful</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #151513;
+      --panel: #1d1d1a;
+      --panel-hi: #252520;
+      --ink: #f4f0e7;
+      --muted: #a7a398;
+      --line: rgba(244, 240, 231, .12);
+      --accent: #d8b98b;
+      --accent-hi: #f0d5aa;
+      --green: #b9d0ae;
+      --radius: 20px;
+      --shadow: 0 18px 45px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.035);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 75% -10%, rgba(216,185,139,.12), transparent 40%),
+        var(--bg);
+      color: var(--ink);
+      font: 15px/1.6 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, textarea, select { font: inherit; }
+    a { color: inherit; text-decoration: none; }
+    button { color: inherit; }
+    .shell { width: min(1160px, calc(100% - 44px)); margin: 0 auto; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid var(--line);
+      background: rgba(21,21,19,.82);
+      backdrop-filter: blur(16px);
+    }
+    .nav {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 15px;
+      font-weight: 750;
+      letter-spacing: -.03em;
+      white-space: nowrap;
+    }
+    .mark {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      color: #1b1915;
+      background: linear-gradient(145deg, #f2d8b0, #b89465);
+      box-shadow: 0 5px 15px rgba(216,185,139,.2), inset 0 1px 1px rgba(255,255,255,.6);
+    }
+    .nav-links { display: flex; align-items: center; gap: 26px; margin-left: auto; }
+    .nav-links a { color: var(--muted); font-size: 13px; transition: color .2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--ink); }
+    .nav-cta, .button {
+      border: 1px solid rgba(240,213,170,.48);
+      border-radius: 12px;
+      background: linear-gradient(180deg, #e5c89d, #c9a979);
+      color: #211d17;
+      font-weight: 750;
+      padding: 11px 16px;
+      cursor: pointer;
+      box-shadow: 0 5px 18px rgba(216,185,139,.12), inset 0 1px 0 rgba(255,255,255,.5);
+      transition: transform .18s, filter .18s;
+    }
+    .nav-cta:hover, .button:hover { transform: translateY(-2px); filter: brightness(1.06); }
+    .button.secondary {
+      color: var(--ink);
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #292925, #20201d);
+      box-shadow: var(--shadow);
+    }
+    .mobile-menu { display: none; }
+
+    main { min-height: calc(100vh - 150px); }
+    .page { display: none; padding: 70px 0 100px; animation: rise .3s ease both; }
+    .page.active { display: block; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--accent-hi);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .eyebrow:before { content: ""; width: 20px; height: 1px; background: var(--accent); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      max-width: 800px;
+      margin: 20px 0;
+      font-size: clamp(46px, 7.5vw, 88px);
+      line-height: .99;
+      letter-spacing: -.075em;
+      font-weight: 650;
+    }
+    h1 em { color: var(--accent-hi); font-style: normal; }
+    h2 { font-size: clamp(30px, 4vw, 46px); line-height: 1.08; letter-spacing: -.055em; }
+    h3 { letter-spacing: -.025em; }
+    .lead { max-width: 600px; color: var(--muted); font-size: 17px; line-height: 1.75; }
+    .hero { padding: 52px 0 82px; }
+    .hero-row { display: grid; grid-template-columns: 1.1fr .9fr; gap: 60px; align-items: center; }
+    .hero-actions { display: flex; gap: 12px; margin-top: 30px; flex-wrap: wrap; }
+    .fine { color: var(--muted); font-size: 12px; margin-top: 14px; }
+    .visual {
+      min-height: 370px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 50% 38%, rgba(216,185,139,.21), transparent 35%),
+        linear-gradient(145deg, #282823, #191916 68%);
+      box-shadow: 0 30px 70px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.08);
+    }
+    .orb {
+      position: absolute;
+      width: 205px;
+      height: 205px;
+      border-radius: 50%;
+      left: 50%;
+      top: 47%;
+      transform: translate(-50%,-50%);
+      background: radial-gradient(circle at 34% 28%, #f1d9b7, #bd9b6d 31%, #755d3f 57%, #30281e 74%);
+      box-shadow: 0 0 80px rgba(216,185,139,.22), inset -18px -24px 40px rgba(0,0,0,.45), inset 8px 8px 24px rgba(255,255,255,.3);
+    }
+    .orbit {
+      position: absolute;
+      width: 300px;
+      height: 92px;
+      left: 50%;
+      top: 47%;
+      border: 1px solid rgba(240,213,170,.38);
+      border-radius: 50%;
+      transform: translate(-50%,-50%) rotate(-24deg);
+    }
+    .orbit.two { transform: translate(-50%,-50%) rotate(56deg); width: 265px; height: 110px; opacity: .45; }
+    .visual-label {
+      position: absolute; left: 25px; bottom: 24px;
+      color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    }
+    .visual-label strong { display: block; color: var(--ink); font-size: 14px; letter-spacing: 0; margin-top: 5px; }
+    .status {
+      position: absolute; right: 23px; top: 23px; display: flex; align-items: center; gap: 8px;
+      color: var(--muted); font-size: 11px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px rgba(185,208,174,.7); }
+
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 26px; }
+    .section-head h2 { margin: 12px 0 0; }
+    .section-head p { max-width: 400px; color: var(--muted); margin-bottom: 3px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(145deg, rgba(41,41,36,.9), rgba(27,27,24,.96));
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+    .model-card { display: flex; flex-direction: column; min-height: 260px; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .model-icon {
+      width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+      color: var(--accent-hi); background: rgba(216,185,139,.1); border: 1px solid rgba(216,185,139,.18);
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: var(--green); border: 1px solid rgba(185,208,174,.2);
+      background: rgba(185,208,174,.07); padding: 5px 9px; border-radius: 99px;
+      font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+    }
+    .model-card h3 { font-size: 21px; margin: 20px 0 8px; }
+    .model-card p { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+    .model-meta { display: flex; gap: 15px; color: var(--muted); font-size: 11px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
+    .model-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 17px; }
+    .price { font-weight: 750; font-size: 14px; }
+    .price small { color: var(--muted); font-weight: 450; }
+    .text-link { color: var(--accent-hi); font-size: 13px; font-weight: 700; }
+    .text-link:hover { text-decoration: underline; }
+    .band {
+      margin-top: 75px; padding: 27px 30px; border: 1px solid var(--line); border-radius: var(--radius);
+      background: linear-gradient(110deg, rgba(216,185,139,.1), rgba(216,185,139,.025));
+      display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    }
+    .band h3 { margin: 0 0 4px; font-size: 19px; }
+    .band p { margin: 0; color: var(--muted); font-size: 13px; }
+    .stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-top: 18px; }
+    .stat { padding: 18px 0; border-top: 1px solid var(--line); }
+    .stat strong { display: block; font-size: 23px; letter-spacing: -.04em; }
+    .stat span { color: var(--muted); font-size: 12px; }
+
+    .page-intro { margin-bottom: 38px; }
+    .page-intro h1 { font-size: clamp(42px, 6vw, 66px); margin: 16px 0; }
+    .page-intro .lead { font-size: 16px; }
+    .checkout-layout { display: grid; grid-template-columns: 1.1fr .9fr; gap: 20px; align-items: start; }
+    .form-card h2 { font-size: 24px; margin-bottom: 8px; }
+    .form-card > p { color: var(--muted); font-size: 13px; }
+    .field { margin-top: 18px; }
+    label { display: block; margin-bottom: 7px; font-size: 12px; font-weight: 650; color: #ded9cd; }
+    input, textarea, select {
+      width: 100%; border: 1px solid var(--line); border-radius: 11px;
+      background: #171715; color: var(--ink); padding: 12px 13px; outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: rgba(216,185,139,.68); box-shadow: 0 0 0 3px rgba(216,185,139,.09); }
+    textarea { min-height: 130px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .summary-line { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+    .summary-line strong { color: var(--ink); }
+    .summary-total { font-size: 17px; font-weight: 750; color: var(--ink); }
+    .full { width: 100%; margin-top: 22px; }
+    .notice { color: var(--muted); font-size: 11px; margin: 12px 0 0; }
+    .success {
+      display: none; margin-top: 16px; padding: 13px 14px; border-radius: 11px;
+      color: var(--green); background: rgba(185,208,174,.08); border: 1px solid rgba(185,208,174,.18);
+      font-size: 13px;
+    }
+    .success.show { display: block; }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 45px; align-items: start; }
+    .about-copy p { color: var(--muted); line-height: 1.85; }
+    .principle { display: flex; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+    .principle b { color: var(--accent-hi); font-size: 12px; }
+    .principle h3 { margin: 0 0 5px; font-size: 15px; }
+    .principle p { margin: 0; color: var(--muted); font-size: 13px; }
+    .docs-layout { display: grid; grid-template-columns: 220px 1fr; gap: 40px; }
+    .docs-nav { position: sticky; top: 100px; align-self: start; }
+    .docs-nav a { display: block; padding: 8px 0; color: var(--muted); font-size: 13px; }
+    .docs-nav a:hover { color: var(--accent-hi); }
+    .doc-content { max-width: 700px; }
+    .doc-content h2 { font-size: 25px; margin: 34px 0 12px; }
+    .doc-content p, .doc-content li { color: var(--muted); }
+    pre {
+      overflow-x: auto; padding: 17px; border: 1px solid var(--line); border-radius: 12px;
+      background: #10100f; color: #e7d9c3; font-size: 12px; line-height: 1.7;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    footer { border-top: 1px solid var(--line); padding: 25px 0; color: var(--muted); font-size: 12px; }
+    .footer-row { display: flex; justify-content: space-between; gap: 20px; align-items: center; }
+    .footer-links { display: flex; gap: 19px; }
+    .footer-links a:hover { color: var(--ink); }
+
+    @media (max-width: 800px) {
+      .nav { gap: 14px; }
+      .nav-links { gap: 14px; }
+      .hero-row, .checkout-layout, .about-grid { grid-template-columns: 1fr; }
+      .visual { min-height: 300px; }
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .hero { padding-top: 25px; }
+    }
+    @media (max-width: 600px) {
+      .shell { width: min(100% - 30px, 1160px); }
+      .nav { min-height: 66px; flex-wrap: wrap; }
+      .nav-links {
+        display: none; order: 3; width: 100%; padding: 0 0 15px; margin: 0;
+        flex-wrap: wrap; justify-content: space-between;
+      }
+      .nav-links.open { display: flex; }
+      .nav-cta { margin-left: auto; padding: 9px 12px; font-size: 12px; }
+      .mobile-menu { display: inline-flex; border: 0; background: none; color: var(--ink); font-size: 20px; cursor: pointer; }
+      .grid { grid-template-columns: 1fr; }
+      .section-head, .band, .footer-row { align-items: flex-start; flex-direction: column; }
+      .stats { grid-template-columns: 1fr; }
+      .docs-layout { grid-template-columns: 1fr; gap: 8px; }
+      .docs-nav { position: static; display: flex; gap: 15px; overflow-x: auto; }
+      .docs-nav a { white-space: nowrap; }
+      .page { padding: 48px 0 70px; }
+      .row { grid-template-columns: 1fr; gap: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell nav">
+      <a class="brand" href="#home" aria-label="Obsidian Labs home">
+        <span class="mark">◈</span> Obsidian Labs
+      </a>
+      <button class="mobile-menu" aria-label="Toggle navigation" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#models" data-nav="models">Models</a>
+        <a href="#docs" data-nav="docs">Docs</a>
+        <a href="#about" data-nav="about">About</a>
+        <a href="#contact" data-nav="contact">Contact</a>
+      </nav>
+      <a class="nav-cta" href="#checkout">Get started ↗</a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Page 1: Home -->
+    <section class="page active" id="home">
+      <div class="hero">
+        <div class="hero-row">
+          <div>
+            <span class="eyebrow">Independent AI model lab</span>
+            <h1>Intelligence,<br><em>made useful.</em></h1>
+            <p class="lead">Purpose-built models for people doing real work. Clear capabilities, thoughtful defaults, and a direct path from prototype to production.</p>
+            <div class="hero-actions">
+              <a class="button" href="#models">Explore models <span aria-hidden="true">↗</span></a>
+              <a class="button secondary" href="#docs">Read the docs</a>
+            </div>
+            <p class="fine">Straightforward API access. Start with a model, scale when you’re ready.</p>
+          </div>
+          <div class="visual" aria-label="Abstract, dimensional model illustration">
+            <div class="status"><span class="dot"></span> Systems operational</div>
+            <div class="orbit"></div><div class="orbit two"></div><div class="orb"></div>
+            <div class="visual-label">Built for considered work<strong>Small surface. Serious capability.</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div><span class="eyebrow">The model shelf</span><h2>Find your kind of clever.</h2></div>
+        <a class="text-link" href="#models">View all models →</a>
+      </div>
+      <div class="grid">
+        <article class="card model-card">
+          <div class="card-top"><span class="model-icon">✳</span><span class="pill">General</span></div>
+          <h3>Obsidian Core</h3>
+          <p>A balanced, versatile model for reasoning, writing, and everyday assistant workflows.</p>
+          <div class="model-meta"><span>Text</span><span>Tool use</span><span>128k context</span></div>
+          <div class="model-bottom"><span class="price">$0.80 <small>/ 1M input tokens</small></span><a class="text-link" href="#checkout" onclick="chooseModel('Obsidian Core')">Use model →</a></div>
+        </article>
+        <article class="card model-card">
+          <div class="card-top"><span class="model-icon">⌘</span><span class="pill">Reasoning</span></div>
+          <h3>Obsidian Deep</h3>
+          <p>More deliberate reasoning for complex analysis, planning, and multi-step tasks.</p>
+          <div class="model-meta"><span>Text</span><span>Reasoning</span><span>128k context</span></div>
+          <div class="model-bottom"><span class="price">$2.40 <small>/ 1M input tokens</small></span><a class="text-link" href="#checkout" onclick="chooseModel('Obsidian Deep')">Use model →</a></div>
+        </article>
+        <article class="card model-card">
+          <div class="card-top"><span class="model-icon">◉</span><span class="pill">Vision</span></div>
+          <h3>Obsidian Sight</h3>
+          <p>Understand images alongside text for visual Q&amp;A, document review, and analysis.</p>
+          <div class="model-meta"><span>Text + image</span><span>Tool use</span><span>128k context</span></div>
+          <div class="model-bottom"><span class="price">$1.20 <small>/ 1M input tokens</small></span><a class="text-link" href="#checkout" onclick="chooseModel('Obsidian Sight')">Use model →</a></div>
+        </article>
+      </div>
+      <div class="band">
+        <div><h3>Start building without the ceremony.</h3><p>Choose a model, create an account, and get your API key.</p></div>
+        <a class="button" href="#checkout">Get API access ↗</a>
+      </div>
+    </section>
+
+    <!-- Page 2: Models -->
+    <section class="page" id="models">
+      <div class="page-intro">
+        <span class="eyebrow">Models</span>
+        <h1>Right-sized intelligence.</h1>
+        <p class="lead">Pick the model that fits the task. Compare strengths, then start with the one that feels right.</p>
+      </div>
+      <div class="grid">
+        <article class="card model-card">
+          <div class="card-top"><span class="model-icon">✳</span><span class="pill">General</span></div>
+          <h3>Obsidian Core</h3>
+          <p>Everyday reasoning, drafting, summarization, and assistant workflows. A capable default when you need one model to cover a lot of ground.</p>
+          <div class="model-meta"><span>Text</span><span>Tool use</span><span>128k context</span></div>
+          <div class="model-bottom"><span class="price">$0.80 <small>/ 1M input tokens</small></span><a class="text-link" href="#checkout" onclick="chooseModel('Obsidian Core')">Select →</a></div>
+        </article>
+        <article class="card model-card">
+          <div class="card-top"><span class="model-icon">⌘</span><span class="pill">Reasoning</span></div>
+          <h3>Obsidian Deep</h3>
+          <p>Designed for tasks that benefit from extra deliberation: multi-step analysis, planning, and complicated questions.</p>
+          <div class="model-meta"><span>Text</span><span>Reasoning</span><span>128k context</span></div>
+          <div class="model-bottom"><span class="price">$2.40 <small>/ 1M input tokens</small></span><a class="text-link" href="#checkout" onclick="chooseModel('Obsidian Deep')">Select →</a></div>
+        </article>
+        <article class="card model-card">
+          <div class="card-top"><span class="model-icon">◉</span><span class="pill">Vision</span></div>
+          <h3>Obsidian Sight</h3>
+          <p>Bring images into the conversation for visual question answering, document review, and image-aware workflows.</p>
+          <div class="model-meta"><span>Text + image</span><span>Tool use</span><span>128k context</span></div>
+          <div class="model-bottom"><span class="price">$1.20 <small>/ 1M input tokens</small></span><a class="text-link" href="#checkout" onclick="chooseModel('Obsidian Sight')">Select →</a></div>
+        </article>
+      </div>
+      <p class="fine">Illustrative product and pricing details for this demo. Actual availability and pricing would be confirmed during onboarding.</p>
+      <div class="band">
+        <div><h3>Not sure which to choose?</h3><p>Tell us what you’re building and we’ll point you in the right direction.</p></div>
+        <a class="button secondary" href="#contact">Talk to the team</a>
+      </div>
+    </section>
+
+    <!-- Page 3: Checkout -->
+    <section class="page" id="checkout">
+      <div class="page-intro">
+        <span class="eyebrow">Get started</span>
+        <h1>Your next build starts here.</h1>
+        <p class="lead">Create a workspace request. This demo form doesn’t collect payment or send data anywhere.</p>
+      </div>
+      <div class="checkout-layout">
+        <form class="card form-card" id="checkout-form">
+          <h2>Workspace details</h2>
+          <p>We’ll use these details to prepare your account.</p>
+          <div class="row">
+            <div class="field"><label for="first">First name</label><input id="first" name="first" autocomplete="given-name" placeholder="Ada" required></div>
+            <div class="field"><label for="last">Last name</label><input id="last" name="last" autocomplete="family-name" placeholder="Lovelace" required></div>
+          </div>
+          <div class="field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required></div>
+          <div class="field"><label for="company">Company <span style="color:var(--muted);font-weight:400">(optional)</span></label><input id="company" name="company" autocomplete="organization" placeholder="Your organization"></div>
+          <div class="field"><label for="selected-model">Starting model</label>
+            <select id="selected-model" name="model">
+              <option>Obsidian Core</option><option>Obsidian Deep</option><option>Obsidian Sight</option>
+            </select>
+          </div>
+          <button class="button full" type="submit">Request workspace ↗</button>
+          <p class="notice">Demo only — no payment information is requested and nothing is submitted to a server.</p>
+          <div class="success" id="checkout-success" role="status">Workspace request preview complete. In a live product, the next step would securely create your account.</div>
+        </form>
+
+        <aside class="card">
+          <span class="eyebrow">Order summary</span>
+          <h2 style="font-size:24px;margin:17px 0 8px">API access</h2>
+          <p style="color:var(--muted);font-size:13px">Usage-based model access. No fixed plan selected.</p>
+          <div class="summary-line"><span>Selected model</span><strong id="summary-model">Obsidian Core</strong></div>
+          <div class="summary-line"><span>Billing</span><strong>Pay as you go</strong></div>
+          <div class="summary-line"><span>Setup fee</span><strong>$0</strong></div>
+          <div class="summary-line"><span>Payment today</span><strong class="summary-total">$0</strong></div>
+          <p class="notice">Token rates depend on model and usage. This page is a design demo, not a live checkout.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Page 4: About -->
+    <section class="page" id="about">
+      <div class="page-intro">
+        <span class="eyebrow">About the lab</span>
+        <h1>Less spectacle.<br><em>More signal.</em></h1>
+        <p class="lead">We’re an independent model lab focused on making useful AI feel clear, dependable, and easy to put to work.</p>
+      </div>
+      <div class="about-grid">
+        <div class="about-copy">
+          <h2>Built around the work.</h2>
+          <p>AI should make the next step easier—not add a new layer of mystery. We design models and tools around practical tasks, with clear interfaces and documentation that helps teams move from curiosity to working software.</p>
+          <p>Our approach is deliberately focused: develop capable models, explain what they’re good at, and give builders a straightforward way to evaluate them.</p>
+          <div class="stats">
+            <div class="stat"><strong>Useful</strong><span>Designed for real workflows</span></div>
+            <div class="stat"><strong>Clear</strong><span>Capabilities you can evaluate</span></div>
+            <div class="stat"><strong>Direct</strong><span>Built for people who build</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <span class="eyebrow">How we think</span>
+          <div class="principle"><b>01</b><div><h3>Usefulness over theater</h3><p>We care about what a model helps you finish, not how impressive a demo looks.</p></div></div>
+          <div class="principle"><b>02</b><div><h3>Make tradeoffs visible</h3><p>Different tasks need different strengths. We aim to make those choices legible.</p></div></div>
+          <div class="principle"><b>03</b><div><h3>Respect the builder</h3><p>Good tooling should get out of your way and let you focus on your product.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Page 5: Contact -->
+    <section class="page" id="contact">
+      <div class="page-intro">
+        <span class="eyebrow">Contact</span>
+        <h1>Let’s make something useful.</h1>
+        <p class="lead">Questions about models, evaluation, or getting your team started? Send a note. This demo form shows a local confirmation only.</p>
+      </div>
+      <div class="checkout-layout">
+        <form class="card form-card" id="contact-form">
+          <h2>Send a message</h2>
+          <div class="field"><label for="contact-name">Name</label><input id="contact-name" required placeholder="Your name"></div>
+          <div class="field"><label for="contact-email">Email</label><input id="contact-email" type="email" required placeholder="you@company.com"></div>
+          <div class="field"><label for="topic">What can we help with?</label>
+            <select id="topic"><option>Choosing a model</option><option>Technical question</option><option>Business inquiry</option><option>Something else</option></select>
+          </div>
+          <div class="field"><label for="message">Message</label><textarea id="message" required placeholder="A little context helps us give you a useful answer."></textarea></div>
+          <button class="button full" type="submit">Send message ↗</button>
+          <div class="success" id="contact-success" role="status">Message preview saved in this page. In a live product, it would be sent to the team.</div>
+        </form>
+        <aside class="card">
+          <span class="eyebrow">Good to know</span>
+          <h2 style="font-size:24px;margin:17px 0">Make it specific.</h2>
+          <p style="color:var(--muted)">Include your use case, the kind of inputs you work with, and any constraints that matter. That helps us give you a much better answer.</p>
+          <div class="principle"><b>↗</b><div><h3>For builders</h3><p>Start with the <a class="text-link" href="#docs">API docs</a> for setup and examples.</p></div></div>
+          <div class="principle"><b>✳</b><div><h3>For model selection</h3><p>Compare the <a class="text-link" href="#models">available models</a> and choose a starting point.</p></div></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Page 6: Docs -->
+    <section class="page" id="docs">
+      <div class="page-intro">
+        <span class="eyebrow">Documentation</span>
+        <h1>Build your first call.</h1>
+        <p class="lead">A compact getting-started guide for connecting an application to the Obsidian Labs API.</p>
+      </div>
+      <div class="docs-layout">
+        <nav class="docs-nav" aria-label="Documentation sections">
+          <a href="#docs-start">Quickstart</a>
+          <a href="#docs-auth">Authentication</a>
+          <a href="#docs-request">Make a request</a>
+          <a href="#docs-models">Choose a model</a>
+        </nav>
+        <article class="doc-content">
+          <span class="pill">Getting started</span>
+          <h2 id="docs-start">Quickstart</h2>
+          <p>Use your secret API key from a trusted server environment. Never expose it in browser-side code or commit it to source control.</p>
+          <h2 id="docs-auth">Authentication</h2>
+          <p>Send the key in the authorization header. The endpoint below is an illustrative placeholder for this design demo; replace it with the live endpoint from your account documentation.</p>
+          <pre><code>Authorization: Bearer YOUR_API_KEY
+Content-Type: application/json</code></pre>
+          <h2 id="docs-request">Make a request</h2>
+          <p>Example request shape for a text conversation:</p>
+          <pre><code>curl https://api.example.invalid/v1/chat/completions \
+  -H "Authorization: Bearer $OBSIDIAN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "obsidian-core",
+    "messages": [
+      { "role": "user", "content": "Summarize this note." }
+    ]
+  }'</code></pre>
+          <p><strong>Note:</strong> <code>api.example.invalid</code> is a reserved example hostname, not a working API endpoint.</p>
+          <h2 id="docs-models">Choose a model</h2>
+          <ul>
+            <li><strong>Obsidian Core</strong> — balanced performance for general assistant tasks.</li>
+            <li><strong>Obsidian Deep</strong> — more deliberate reasoning for complex, multi-step work.</li>
+            <li><strong>Obsidian Sight</strong> — accepts image inputs alongside text.</li>
+          </ul>
+          <p>For implementation details and availability, <a class="text-link" href="#contact">contact the team</a>.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell footer-row">
+      <a class="brand" href="#home"><span class="mark">◈</span> Obsidian Labs</a>
+      <span>Independent AI, thoughtfully built.</span>
+      <div class="footer-links">
+        <a href="#models">Models</a><a href="#docs">Docs</a><a href="#about">About</a><a href="#contact">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const pages = [...document.querySelectorAll(".page")];
+    const navLinks = [...document.querySelectorAll("[data-nav]")];
+
+    function showPage() {
+      const id = location.hash.slice(1) || "home";
+      const valid = pages.some(page => page.id === id);
+      const target = valid ? id : "home";
+      pages.forEach(page => page.classList.toggle("active", page.id === target));
+      navLinks.forEach(link => link.classList.toggle("active", link.dataset.nav === target));
+      document.querySelector(".nav-links").classList.remove("open");
+      window.scrollTo(0, 0);
+    }
+
+    function chooseModel(name) {
+      const select = document.getElementById("selected-model");
+      select.value = name;
+      document.getElementById("summary-model").textContent = name;
+    }
+
+    document.getElementById("selected-model").addEventListener("change", event => {
+      document.getElementById("summary-model").textContent = event.target.value;
+    });
+
+    document.getElementById("checkout-form").addEventListener("submit", event => {
+      event.preventDefault();
+      document.getElementById("checkout-success").classList.add("show");
+    });
+
+    document.getElementById("contact-form").addEventListener("submit", event => {
+      event.preventDefault();
+      document.getElementById("contact-success").classList.add("show");
+    });
+
+    window.addEventListener("hashchange", showPage);
+    showPage();
+  </script>
+</body>
+</html>
