@@ -39,6 +39,7 @@ The checker lives on [Rock Bench](https://rockbench.dev). Ubiquitous AI is at [u
 - **No answers given in advance.** The expected output was not supplied in the prompt.
 - **Independently verified.** Results can be re-checked by anyone who re-runs the same prompt and compares the output.
 - **Deterministically hashed.** The output is hashed with SHA-256, so anyone can re-hash the text and compare the digest.
+- **Raw usage log.** The run’s usage export is in [`data/detail-16.csv`](data/detail-16.csv).
 
 ## How to reproduce
 
