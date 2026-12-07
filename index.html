@@ -153,7 +153,7 @@
     <p class="kicker">Token efficiency benchmark</p>
     <h1>Claude vs Ubiquitous AI vs TinyCrew</h1>
     <img class="totals-shot" src="assets/token-totals.png" alt="Token totals from the usage log">
-    <p class="lead">Same prompt, blind test. Exact token counts from Ryan Jordan’s run, taken from <a href="https://github.com/ryanjordan11/claude-versus-ubiquitous-versus-tinycrew/blob/main/data/detail-16.csv">data/detail-16.csv</a>. Claude was the slowest and the worst in this run.</p>
+    <p class="lead">Same prompt, blind test. December 6, 2026 run. Exact token counts from Ryan Jordan’s run, taken from <a href="https://github.com/ryanjordan11/claude-versus-ubiquitous-versus-tinycrew/blob/main/data/detail-16.csv">data/detail-16.csv</a>. Claude was the slowest and the worst in this run.</p>
     <div class="actions">
       <a class="btn" href="https://rockbench.dev/tool.html" target="_blank" rel="noopener">Run it yourself</a>
       <a class="btn btn-secondary" href="https://rockbench.dev" target="_blank" rel="noopener">Rock Bench</a>
@@ -190,6 +190,33 @@
     </div>
     <p class="derived">Derived from those totals (724,767 ÷ 10,996 ≈ 65.9, and 724,767 ÷ 16,055 ≈ 45.1): Claude used about 66× the tokens of TinyCrew, and about 45× the tokens of Ubiquitous AI.</p>
   </header>
+  <section style="max-width:1120px;width:calc(100% - 40px);margin:0 auto 40px">
+    <p class="kicker">December 7, 2026 runs</p>
+    <h2>Same prompt, timing comparison (16:04 to 16:24)</h2>
+    <table class="totals">
+      <thead>
+        <tr><th>Run</th><th>Calls</th><th>Input</th><th>Output</th><th>Total</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Claude Code (claude-haiku-5-5)</td><td>14</td><td>1,031,794</td><td>34,652</td><td class="total">1,066,446</td></tr>
+        <tr><td>Tiny Crew (Luna 5.6)</td><td>2</td><td>5,558</td><td>4,269</td><td class="total">9,827</td></tr>
+        <tr><td>Ubiquitous (Haiku 5.5)</td><td>2</td><td>29,053</td><td>33,595</td><td class="total">62,648</td></tr>
+        <tr><td>Ubiquitous (Luna 5.6)</td><td>2</td><td>7,858</td><td>4,080</td><td class="total">11,938</td></tr>
+      </tbody>
+    </table>
+    <h2>Chat token test, same short messages (17:35 to 17:44)</h2>
+    <table class="totals">
+      <thead>
+        <tr><th>Tool</th><th>Calls</th><th>Input</th><th>Output</th><th>Total</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Claude (Desktop chat, claude-haiku-5-5)</td><td>10</td><td>342,679</td><td>1,707</td><td class="total">344,386</td></tr>
+        <tr><td>Tiny Crew (Luna 5.6)</td><td>6</td><td>3,385</td><td>318</td><td class="total">3,703</td></tr>
+        <tr><td>Ubiquitous (Luna 5.6)</td><td>6</td><td>15,080</td><td>349</td><td class="total">15,429</td></tr>
+      </tbody>
+    </table>
+    <p class="caveat">Totals are summed from the newest December 7 log export. <a href="https://github.com/ryanjordan11/claude-versus-ubiquitous-versus-tinycrew/tree/main/runs/2026-12-07">See the December 7 logs and reports →</a></p>
+  </section>
   <section style="max-width:960px;margin:32px auto;padding:0 20px">
     <h2>Watch the test</h2>
     <div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden">

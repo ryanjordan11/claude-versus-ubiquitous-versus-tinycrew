@@ -2,7 +2,7 @@
 
 ![Token totals from the usage log](assets/token-totals.png)
 
-**Same prompt. Blind test.** Exact token counts from Ryan Jordan's run. Totals come from [`data/detail-16.csv`](data/detail-16.csv) (the original export was named `detail (16).csv`).
+**Same prompt. Blind test.** Exact token counts from Ryan Jordan's run. Totals come from [`data/detail-16.csv`](data/detail-16.csv) (the original export was named `detail (16).csv`), December 6, 2026 run.
 
 | System | Calls | Input | Output | Total |
 | --- | ---: | ---: | ---: | ---: |
@@ -16,6 +16,29 @@ TinyCrew's figure covers the single log row confirmed as this run.
 Claude was the slowest and the worst in this run.
 
 Derived from those totals (724,767 ÷ 10,996 ≈ 65.9, and 724,767 ÷ 16,055 ≈ 45.1): Claude used about **66×** the tokens of TinyCrew, and about **45×** the tokens of Ubiquitous AI.
+
+## December 7, 2026 runs
+
+Details and file list: [`runs/2026-12-07/`](runs/2026-12-07/README.md). Totals are summed from the newest log export, [`runs/2026-12-07/logs/detail-export-d-through-17-44-38-complete.csv`](runs/2026-12-07/logs/detail-export-d-through-17-44-38-complete.csv).
+
+### Same prompt, timing comparison (16:04 to 16:24)
+
+| Run | Calls | Input | Output | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Claude Code (claude-haiku-5-5) | 14 | 1,031,794 | 34,652 | **1,066,446** |
+| Tiny Crew (Luna 5.6) | 2 | 5,558 | 4,269 | **9,827** |
+| Ubiquitous (Haiku 5.5) | 2 | 29,053 | 33,595 | **62,648** |
+| Ubiquitous (Luna 5.6) | 2 | 7,858 | 4,080 | **11,938** |
+
+### Chat token test, same short messages (17:35 to 17:44)
+
+| Tool | Calls | Input | Output | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Claude (Desktop chat, claude-haiku-5-5) | 10 | 342,679 | 1,707 | **344,386** |
+| Tiny Crew (Luna 5.6) | 6 | 3,385 | 318 | **3,703** |
+| Ubiquitous (Luna 5.6) | 6 | 15,080 | 349 | **15,429** |
+
+Logs and reports are in [`runs/2026-12-07/logs/`](runs/2026-12-07/logs/) and [`runs/2026-12-07/reports/`](runs/2026-12-07/reports/).
 
 ## Watch the test
 
