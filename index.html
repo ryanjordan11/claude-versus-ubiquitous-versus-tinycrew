@@ -209,27 +209,103 @@
     <h2 style="margin-top:28px">Same prompt, timing comparison (16:04 to 16:24)</h2>
     <table class="totals">
       <thead>
-        <tr><th>Run</th><th>Calls</th><th>Input</th><th>Output</th><th>Total</th></tr>
+        <tr><th>Run</th><th>Calls</th><th>Input</th><th>Output</th><th>Total</th><th>Cached input</th><th>Logged cost</th></tr>
       </thead>
       <tbody>
-        <tr><td>Claude Code (claude-haiku-5-5)</td><td>14</td><td>1,031,794</td><td>34,652</td><td class="total">1,066,446</td></tr>
-        <tr><td>Tiny Crew (Luna 5.6)</td><td>2</td><td>5,558</td><td>4,269</td><td class="total">9,827</td></tr>
-        <tr><td>Ubiquitous (Haiku 5.5)</td><td>2</td><td>29,053</td><td>33,595</td><td class="total">62,648</td></tr>
-        <tr><td>Ubiquitous (Luna 5.6)</td><td>2</td><td>7,858</td><td>4,080</td><td class="total">11,938</td></tr>
+        <tr><td>Claude Code (claude-haiku-5-5)</td><td>14</td><td>1,031,794</td><td>34,652</td><td class="total">1,066,446</td><td>899,377</td><td>$0.042578</td></tr>
+        <tr><td>Tiny Crew (Luna 5.6)</td><td>2</td><td>5,558</td><td>4,269</td><td class="total">9,827</td><td>2,746</td><td>$0.005882</td></tr>
+        <tr><td>Ubiquitous (Haiku 5.5)</td><td>2</td><td>29,053</td><td>33,595</td><td class="total">62,648</td><td>0</td><td>$0.019706</td></tr>
+        <tr><td>Ubiquitous (Luna 5.6)</td><td>2</td><td>7,858</td><td>4,080</td><td class="total">11,938</td><td>3,852</td><td>$0.005976</td></tr>
       </tbody>
     </table>
     <h2>Chat token test, same short messages (17:35 to 17:44)</h2>
     <table class="totals">
       <thead>
-        <tr><th>Tool</th><th>Calls</th><th>Input</th><th>Output</th><th>Total</th></tr>
+        <tr><th>Tool</th><th>Calls</th><th>Input</th><th>Output</th><th>Total</th><th>Cached input</th><th>Logged cost</th></tr>
       </thead>
       <tbody>
-        <tr><td>Claude (Desktop chat, claude-haiku-5-5)</td><td>10</td><td>342,679</td><td>1,707</td><td class="total">344,386</td></tr>
-        <tr><td>Tiny Crew (Luna 5.6)</td><td>6</td><td>3,385</td><td>318</td><td class="total">3,703</td></tr>
-        <tr><td>Ubiquitous (Luna 5.6)</td><td>6</td><td>15,080</td><td>349</td><td class="total">15,429</td></tr>
+        <tr><td>Claude (Desktop chat, claude-haiku-5-5)</td><td>10</td><td>342,679</td><td>1,707</td><td class="total">344,386</td><td>278,968</td><td>$0.024428</td></tr>
+        <tr><td>Tiny Crew (Luna 5.6)</td><td>6</td><td>3,385</td><td>318</td><td class="total">3,703</td><td>0</td><td>$0.001066</td></tr>
+        <tr><td>Ubiquitous (Luna 5.6)</td><td>6</td><td>15,080</td><td>349</td><td class="total">15,429</td><td>11,350</td><td>$0.001582</td></tr>
       </tbody>
     </table>
     <p class="caveat">Totals are summed from the newest December 7 log export. <a href="https://github.com/ryanjordan11/claude-versus-ubiquitous-versus-tinycrew/tree/main/runs/2026-12-07">See the December 7 logs and reports →</a></p>
+    <h2 style="margin-top:28px">Test details from today's reports</h2>
+    <p style="margin:18px 0 6px"><strong>Tools and models</strong> (as named in the reports):</p>
+    <table class="totals">
+      <thead><tr><th>Tool</th><th>API key in log</th><th>Model</th></tr></thead>
+      <tbody>
+        <tr><td>Claude Code</td><td><code>claude</code></td><td>Claude Haiku 5.5 (claude-haiku-5-5)</td></tr>
+        <tr><td>Claude Desktop (chat)</td><td><code>claude</code></td><td>Claude Haiku 5.5 (claude-haiku-5-5)</td></tr>
+        <tr><td>Tiny Crew</td><td><code>tiny crew1</code></td><td>Luna 5.6 (gpt-5.6-luna)</td></tr>
+        <tr><td>Ubiquitous</td><td><code>new</code></td><td>Haiku 5.5 (claude-haiku-5-5) and Luna 5.6 (gpt-5.6-luna)</td></tr>
+      </tbody>
+    </table>
+    <p style="margin:18px 0 6px"><strong>Chat token test: sequence of messages</strong> (<a target="_blank" rel="noopener" href="https://github.com/ryanjordan11/claude-versus-ubiquitous-versus-tinycrew/blob/main/runs/2026-12-07/reports/chat-token-test-same-short-messages-three-tools-updated.md">report</a>):</p>
+    <ol style="margin:8px 0 12px 24px;line-height:1.8">
+      <li>"hi"</li>
+      <li>Asked how I was. Reply: "I'm good. How are you?"</li>
+      <li>"What's the weather in Toronto today?"</li>
+      <li>"Thank you."</li>
+      <li>"Thank you" (repeated, two further messages sent after the four above)</li>
+    </ol>
+    <p class="caveat" style="margin-top:14px">Neither Claude nor the Luna tools returned the weather.</p>
+    <p style="margin:18px 0 6px"><strong>Claude chat breakdown:</strong></p>
+    <table class="totals">
+      <thead><tr><th>Part</th><th>Calls</th><th>Input</th><th>Output</th><th>Cached input</th></tr></thead>
+      <tbody>
+        <tr><td>"hi" run (17:35)</td><td>2</td><td>40,108</td><td>149</td><td>0</td></tr>
+        <tr><td>Four messages (17:37 to 17:38)</td><td>6</td><td>218,328</td><td>1,463</td><td>194,883</td></tr>
+        <tr><td>Two further thank-you messages (17:44)</td><td>2</td><td>84,243</td><td>95</td><td>84,085</td></tr>
+        <tr><td>Claude chat overall</td><td>10</td><td>342,679</td><td>1,707</td><td>278,968</td></tr>
+      </tbody>
+    </table>
+    <p style="margin:18px 0 6px"><strong>Timing: same-prompt test</strong> (<a target="_blank" rel="noopener" href="https://github.com/ryanjordan11/claude-versus-ubiquitous-versus-tinycrew/blob/main/runs/2026-12-07/reports/timing-comparison-same-prompt-three-tools.md">timing report</a>):</p>
+    <table class="totals">
+      <thead><tr><th>Run</th><th>Calls</th><th>Sum of call latencies</th><th>Wall-clock, first to last call (report)</th></tr></thead>
+      <tbody>
+        <tr><td>Claude Code (Haiku 5.5), 16:06:22 to 16:10:06</td><td>14</td><td><strong>171.703 s</strong></td><td>roughly 4 minutes</td></tr>
+        <tr><td>Tiny Crew (Luna 5.6), 16:06:34 to 16:06:55</td><td>2</td><td>22.757 s</td><td>roughly 49 seconds</td></tr>
+        <tr><td>Ubiquitous (Haiku 5.5), 16:18:28 to 16:18:33</td><td>2</td><td>127.142 s</td><td>roughly 36 seconds</td></tr>
+        <tr><td>Ubiquitous (Luna 5.6), 16:24:00 to 16:24:01</td><td>2</td><td>21.354 s</td><td>roughly 22 seconds</td></tr>
+      </tbody>
+    </table>
+    <p class="caveat" style="margin-top:14px">The sums of call latencies are taken from the log. For Tiny Crew and both Ubiquitous runs they match the timing report. For Claude Code the report says "about 176.8 s", but its own 14 listed latencies add up to 171.703 s, the same as the log. The sums are not wall-clock run times.</p>
+    <p style="margin:18px 0 6px"><strong>Cost: today's Claude Code run</strong> (<a target="_blank" rel="noopener" href="https://github.com/ryanjordan11/claude-versus-ubiquitous-versus-tinycrew/blob/main/runs/2026-12-07/reports/cost-difference-by-model-claude-code-run.pdf">cost report</a>):</p>
+    <p class="caveat" style="margin-top:14px">The log records <strong>$0.042578</strong> for the 14 Claude Code calls (1,031,794 input, 34,652 output, 899,377 cached input). The cost report estimates the same run at different rates. These are rough estimates, not billed amounts:</p>
+    <table class="totals">
+      <thead><tr><th>Basis</th><th>Model or rate</th><th>Input price (per million)</th><th>Output price (per million)</th><th>Total for this run</th></tr></thead>
+      <tbody>
+        <tr><td>Your actual cost (blended)</td><td>Blended rate across all accounts</td><td>about $0.0175 (combined)</td><td>about $0.0175 (combined)</td><td>about $0.02</td></tr>
+        <tr><td>List price</td><td>Claude Sonnet 5.5</td><td>$2.00</td><td>$10.00</td><td>about $2.41</td></tr>
+        <tr><td>List price</td><td>Claude Fable 5</td><td>$11.00</td><td>$55.00</td><td>about $13.26</td></tr>
+        <tr><td>List price</td><td>GPT-6 Astra</td><td>$10.00</td><td>$50.00</td><td>about $12.05</td></tr>
+        <tr><td>List price</td><td>GPT-5.6 Luna</td><td>$0.20</td><td>$1.20</td><td>about $0.25</td></tr>
+      </tbody>
+    </table>
+    <ul style="margin:8px 0 12px 24px;line-height:1.8">
+      <li>Fable 5 costs about $13.24 more than the blended rate for this run, GPT-6 Astra about $12.03 more, and GPT-5.6 Luna about $0.23 more.</li>
+      <li>Cached tokens make up most of the input. The list-price estimates price all input at the full input rate, so they may overstate the cost.</li>
+    </ul>
+    <p style="margin:18px 0 6px"><strong>Account usage notes</strong> (separate from the token test, <a target="_blank" rel="noopener" href="https://github.com/ryanjordan11/claude-versus-ubiquitous-versus-tinycrew/blob/main/runs/2026-12-07/reports/account-usage-notes.md">report</a>):</p>
+    <table class="totals">
+      <thead><tr><th>Account</th><th>Period</th><th>Requests</th><th>Tokens</th><th>Cost shown</th></tr></thead>
+      <tbody>
+        <tr><td>OpenCode</td><td>all time</td><td>81,116</td><td>6.369 billion</td><td>$22.01</td></tr>
+        <tr><td>Kilo Code</td><td>last year</td><td>18,229</td><td>about 1.5 billion</td><td>$0.00</td></tr>
+        <tr><td>AIHubMix</td><td>past year</td><td>23,000</td><td>876 million</td><td>$124.93</td></tr>
+        <tr><td>OpenRouter</td><td>this year</td><td>4,810</td><td>364 million</td><td>$12.21</td></tr>
+        <tr><td>Combined (rough)</td><td></td><td>about 127,000</td><td>about 9.1 billion</td><td>about $159.15</td></tr>
+      </tbody>
+    </table>
+    <p class="caveat" style="margin-top:14px">The same models may be routed through more than one account, so the combined total is a rough sum.</p>
+    <p style="margin:18px 0 6px"><strong>Discrepancies between the reports and the logs:</strong></p>
+    <ul style="margin:8px 0 12px 24px;line-height:1.8">
+      <li><strong>Claude Code latency total.</strong> The timing report says "about 176.8 s". Its own 14 listed latencies, which match the log row for row, add up to <strong>171.703 s</strong>.</li>
+      <li><strong>17:38:01 Claude chat call.</strong> The two "same short messages on three tools" reports list 42,042 input tokens. The log and the Claude Desktop report list <strong>42,041</strong>. The four-message total of 218,328 matches 42,041.</li>
+      <li><strong>Claude chat cached total.</strong> The updated chat report says 279,000 cached. The log sums to <strong>278,968</strong>.</li>
+      <li><strong>Calls no report assigns.</strong> The key <code>new</code> also logged 2 claude-haiku-5-5 calls at 16:07:30 and 16:07:36 (70,861 in, 18,039 out) and 3 gpt-5.6-luna calls from 16:16:55 to 16:17:14 (9,354 in, 3,598 out). The key <code>tiny crew1</code> logged 1 call at 16:41:12 (6,613 in, 413 out). The timing report leaves out a <code>tiny crew1</code> call at 16:04:29, which it says came from a different agent set up by mistake. None of these are in the tables above.</li>
+    </ul>
     <h2 style="margin-top:28px">Watch the test: December 7, 2026</h2>
     <div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden">
       <iframe src="https://www.youtube.com/embed/SEcVo5GhkK4" title="Claude vs Tiny Crew vs Ubiquitous Test #claude #claudecode" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
