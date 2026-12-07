@@ -23,9 +23,8 @@ Details and file list: [`runs/2026-12-07/`](runs/2026-12-07/README.md). Totals a
 
 ### Reproduce today's test
 
-Use these three sites to run the same tests yourself:
+Use these sites to run the same tests yourself:
 
-- **Tiny Crew:** [tinycrew.vercel.app](https://tinycrew.vercel.app)
 - **Ubiquitous AI:** [ubiquitousai.dev](https://www.ubiquitousai.dev/)
 - **Claude:** [Claude Code](https://claude.com/product/claude-code)
 
