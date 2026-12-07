@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<!-- saved from url=(0022)http://localhost:8080/ -->
+<html lang="en" data-theme="dark"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self' blob: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'self'">
+<meta name="description" content="StreamTube — a YouTube-style video site.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>StreamTube</title>
+<style>
+:root{--bg:#0f0f0f;--fg:#f1f1f1;--muted:#aaa;--surface:#272727;--surface2:#3a3a3a;--border:#303030;--accent:#ff0033}
+[data-theme=light]{--bg:#fff;--fg:#0f0f0f;--muted:#606060;--surface:#f2f2f2;--surface2:#e5e5e5;--border:#e0e0e0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit}
+h1,h2{line-height:1.25}
+:focus-visible{outline:2px solid #3ea6ff;outline-offset:2px}
+.skip{position:absolute;left:-999px;top:0}
+.skip:focus{left:8px;top:8px;z-index:100;background:#fff;color:#000;padding:8px 12px;border-radius:6px}
+
+/* Header */
+.topbar{position:sticky;top:0;z-index:40;height:56px;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--bg);border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;text-decoration:none;white-space:nowrap}
+.logo-mark{background:var(--accent);color:#fff;width:30px;height:21px;border-radius:6px;display:grid;place-items:center;font-size:11px}
+.search{flex:1;display:flex;max-width:640px;margin:0 auto}
+.search input{flex:1;min-width:0;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:40px 0 0 40px;padding:8px 16px;font:inherit}
+.search input:focus{outline:2px solid #3ea6ff;outline-offset:-1px}
+.search-btn{background:var(--surface);color:var(--fg);border:1px solid var(--border);border-left:0;border-radius:0 40px 40px 0;width:64px;cursor:pointer;font-size:16px}
+
+/* Buttons */
+.icon-btn{background:transparent;border:0;color:var(--fg);width:40px;height:40px;border-radius:50%;font-size:16px;cursor:pointer;display:grid;place-items:center;flex:0 0 auto}
+.icon-btn:hover{background:var(--surface)}
+.btn{background:var(--surface);color:var(--fg);border:0;border-radius:18px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.btn:hover{background:var(--surface2)}
+.btn.primary,.btn[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.link-btn{background:none;border:0;color:var(--muted);cursor:pointer;padding:0;font:inherit;font-size:13px}
+.link-btn:hover{color:var(--fg)}
+.chip{background:var(--surface);color:var(--fg);border:0;border-radius:8px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+
+/* Layout */
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100vh - 56px)}
+.sidebar{position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:12px}
+.sidebar a{display:block;padding:10px 12px;border-radius:10px;text-decoration:none;margin-bottom:2px}
+.sidebar a:hover{background:var(--surface)}
+.sidebar a[aria-current=page]{background:var(--surface);font-weight:700}
+@media (max-width:1000px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .sidebar{position:fixed;top:56px;left:0;bottom:0;height:auto;width:240px;transform:translateX(-100%);transition:transform .2s;background:var(--bg);z-index:30;box-shadow:0 0 24px rgba(0,0,0,.4)}
+  .nav-open .sidebar{transform:none}
+}
+@media (min-width:1001px){#menu-btn{display:none}}
+
+/* Home & results */
+.chips{display:flex;gap:12px;overflow-x:auto;padding:16px 24px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:32px 16px;padding:24px}
+.card{min-width:0}
+.card-link{display:block;border-radius:12px}
+.card-meta{display:flex;gap:12px;margin-top:12px}
+.card-title{color:var(--fg);font-weight:600;text-decoration:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.muted{color:var(--muted);font-size:14px}
+.thumb{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;width:100%}
+.thumb-title{color:#fff;font-weight:800;font-size:clamp(14px,2vw,20px);text-shadow:0 2px 8px rgba(0,0,0,.5);line-height:1.2}
+.dur{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.85);color:#fff;font-size:12px;padding:2px 5px;border-radius:4px}
+.results{display:flex;flex-direction:column;gap:16px;padding:24px;max-width:1000px}
+.row{display:flex;gap:16px}
+.row-thumb{flex:0 0 360px;max-width:40%;border-radius:12px}
+.row-meta{min-width:0}
+.row-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:4px 0 0}
+.page-title{padding:24px 24px 0;margin:0;font-size:24px}
+.page-head{display:flex;justify-content:space-between;align-items:center;padding-right:24px}
+.empty{padding:48px 24px;color:var(--muted);text-align:center}
+.avatar{width:36px;height:36px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:700;flex:0 0 auto}
+
+/* Watch */
+.watch{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;padding:24px}
+.watch-side .side-list{display:flex;flex-direction:column;gap:12px}
+.watch-side .row{gap:8px}
+.watch-side .row-thumb{flex:0 0 168px;max-width:none}
+.watch-side .row-desc{display:none}
+.watch-side .thumb-title{font-size:12px}
+@media (max-width:1100px){.watch{grid-template-columns:minmax(0,1fr)}}
+.player{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9;width:100%}
+.player:focus-visible{outline:2px solid #3ea6ff}
+.player-canvas,.player-video{width:100%;height:100%;display:block}
+.controls{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:12px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff}
+.controls .icon-btn{color:#fff;width:32px;height:32px;font-size:14px}
+.controls .icon-btn:hover{background:rgba(255,255,255,.15)}
+.seek{flex:1;accent-color:var(--accent)}
+.time{font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
+.info{margin-top:12px}
+.watch-title{font-size:20px;margin:0 0 6px}
+.channel-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0}
+.channel{display:flex;gap:12px;align-items:center}
+.channel-name{font-weight:700}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.desc{background:var(--surface);border-radius:12px;padding:12px;white-space:pre-line;margin:0}
+.comments-section{margin-top:24px}
+.comments-title{font-size:18px;margin:0 0 12px}
+.comment-form{display:flex;gap:12px;align-items:flex-end;margin:0 0 20px}
+.comment-form textarea{flex:1;background:transparent;color:var(--fg);border:0;border-bottom:1px solid var(--border);font:inherit;padding:6px 0;resize:vertical}
+.comment-form textarea:focus{outline:none;border-bottom-color:#3ea6ff}
+.comments{list-style:none;padding:0;margin:0}
+.comment{display:flex;gap:12px;margin-bottom:16px}
+.comment p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;opacity:0;transition:transform .25s,opacity .25s;pointer-events:none;z-index:60}
+.toast.show{transform:translate(-50%,0);opacity:1}
+
+@media (max-width:600px){
+  .topbar{gap:8px;padding:0 8px}
+  .logo-text{display:none}
+  .row{flex-direction:column}
+  .row-thumb{flex:none;max-width:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="http://localhost:8080/#main">Skip to content</a>
+
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
+  <a class="logo" href="http://localhost:8080/#/" aria-label="StreamTube home"><span class="logo-mark" aria-hidden="true">▶</span><span class="logo-text">StreamTube</span></a>
+  <form class="search" id="search-form" role="search">
+    <input id="search-input" type="search" placeholder="Search" aria-label="Search videos" maxlength="100" autocomplete="off">
+    <button class="search-btn" type="submit" aria-label="Search">🔍</button>
+  </form>
+  <button class="icon-btn" id="theme-btn" type="button" aria-label="Toggle light or dark theme">🌓</button>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar" aria-label="Main">
+    <a href="http://localhost:8080/#/" aria-current="page">🏠 Home</a>
+    <a href="http://localhost:8080/#/subscriptions">📺 Subscriptions</a>
+    <a href="http://localhost:8080/#/history">🕘 History</a>
+  </nav>
+  <main id="main" tabindex="-1"><div id="app"><section><div class="chips" role="group" aria-label="Filter by category"><button class="chip" type="button" aria-pressed="true">All</button><button class="chip" type="button" aria-pressed="false">Music</button><button class="chip" type="button" aria-pressed="false">Tech</button><button class="chip" type="button" aria-pressed="false">Gaming</button><button class="chip" type="button" aria-pressed="false">Education</button><button class="chip" type="button" aria-pressed="false">Cooking</button><button class="chip" type="button" aria-pressed="false">Travel</button><button class="chip" type="button" aria-pressed="false">Sports</button><button class="chip" type="button" aria-pressed="false">News</button></div><div class="grid"><article class="card"><a class="card-link" href="http://localhost:8080/#/watch/v1" aria-label="Lo-fi beats for coding at midnight by Night Tapes"><div class="thumb" style="background:linear-gradient(135deg,hsl(260 70% 45%),hsl(320 70% 25%))" aria-hidden="true"><span class="thumb-title">Lo-fi beats for coding at midnight</span><span class="dur">1:00:12</span></div></a><div class="card-meta"><span class="avatar" style="background:hsl(57 60% 45%)" aria-hidden="true">N</span><div style="min-width:0"><a class="card-title" href="http://localhost:8080/#/watch/v1">Lo-fi beats for coding at midnight</a><div class="muted">Night Tapes</div><div class="muted">2.8M views • 2 years ago</div></div></div></article><article class="card"><a class="card-link" href="http://localhost:8080/#/watch/v2" aria-label="Building a React app from scratch in 20 minutes by CodeWithJo"><div class="thumb" style="background:linear-gradient(135deg,hsl(200 70% 45%),hsl(260 70% 25%))" aria-hidden="true"><span class="thumb-title">Building a React app from scratch in 20 minutes</span><span class="dur">20:15</span></div></a><div class="card-meta"><span class="avatar" style="background:hsl(16 60% 45%)" aria-hidden="true">C</span><div style="min-width:0"><a class="card-title" href="http://localhost:8080/#/watch/v2">Building a React app from scratch in 20 minutes</a><div class="muted">CodeWithJo</div><div class="muted">512K views • 4 months ago</div></div></div></article><article class="card"><a class="card-link" href="http://localhost:8080/#/watch/v3" aria-label="Speedrunning the entire game in under an hour by PixelPilot"><div class="thumb" style="background:linear-gradient(135deg,hsl(330 70% 45%),hsl(30 70% 25%))" aria-hidden="true"><span class="thumb-title">Speedrunning the entire game in under an hour</span><span class="dur">54:50</span></div></a><div class="card-meta"><span class="avatar" style="background:hsl(194 60% 45%)" aria-hidden="true">P</span><div style="min-width:0"><a class="card-title" href="http://localhost:8080/#/watch/v3">Speedrunning the entire game in under an hour</a><div class="muted">PixelPilot</div><div class="muted">1.9M views • 1 year ago</div></div></div></article><article class="card"><a class="card-link" href="http://localhost:8080/#/watch/v4" aria-label="How black holes bend time by Cosmic Lab"><div class="thumb" style="background:linear-gradient(135deg,hsl(230 70% 45%),hsl(290 70% 25%))" aria-hidden="true"><span class="thumb-title">How black holes bend time</span><span class="dur">14:05</span></div></a><div class="card-meta"><span class="avatar" style="background:hsl(309 60% 45%)" aria-hidden="true">C</span><div style="min-width:0"><a class="card-title" href="http://localhost:8080/#/watch/v4">How black holes bend time</a><div class="muted">Cosmic Lab</div><div class="muted">8.2M views • 3 years ago</div></div></div></article><article class="card"><a class="card-link" href="http://localhost:8080/#/watch/v5" aria-label="Five-minute pasta you'll make every week by Kitchen Sprint"><div class="thumb" style="background:linear-gradient(135deg,hsl(25 70% 45%),hsl(85 70% 25%))" aria-hidden="true"><span class="thumb-title">Five-minute pasta you'll make every week</span><span class="dur">5:12</span></div></a><div class="card-meta"><span class="avatar" style="background:hsl(182 60% 45%)" aria-hidden="true">K</span><div style="min-width:0"><a class="card-title" href="http://localhost:8080/#/watch/v5">Five-minute pasta you'll make every week</a><div class="muted">Kitchen Sprint</div><div class="muted">990K views • 6 months ago</div></div></div></article><article class="card"><a class="card-link" href="http://localhost:8080/#/watch/v6" aria-label="Hidden coastal towns of Portugal by Wander Frame"><div class="thumb" style="background:linear-gradient(135deg,hsl(170 70% 45%),hsl(230 70% 25%))" aria-hidden="true"><span class="thumb-title">Hidden coastal towns of Portugal</span><span class="dur">30:20</span></div></a><div class="card-meta"><span class="avatar" style="background:hsl(82 60% 45%)" aria-hidden="true">W</span><div style="min-width:0"><a class="card-title" href="http://localhost:8080/#/watch/v6">Hidden coastal towns of Portugal</a><div class="muted">Wander Frame</div><div class="muted">430K views • 9 months ago</div></div></div></article><article class="card"><a class="card-link" href="http://localhost:8080/#/watch/v7" aria-label="Highlights: the best goals of the season by Full Time"><div class="thumb" style="background:linear-gradient(135deg,hsl(120 70% 45%),hsl(180 70% 25%))" aria-hidden="true"><span class="thumb-title">Highlights: the best goals of the season</span><span class="dur">12:22</span></div></a><div class="card-meta"><span class="avatar" style="background:hsl(174 60% 45%)" aria-hidden="true">F</span><div style="min-width:0"><a class="card-title" href="http://localhost:8080/#/watch/v7">Highlights: the best goals of the season</a><div class="muted">Full Time</div><div class="muted">3.6M views • 5 days ago</div></div></div></article><article class="card"><a class="card-link" href="http://localhost:8080/#/watch/v8" aria-label="Breaking: markets react to today's announcement by Daily Brief"><div class="thumb" style="background:linear-gradient(135deg,hsl(0 70% 45%),hsl(60 70% 25%))" aria-hidden="true"><span class="thumb-title">Breaking: markets react to today's announcement</span><span class="dur">8:50</span></div></a><div class="card-meta"><span class="avatar" style="background:hsl(179 60% 45%)" aria-hidden="true">D</span><div style="min-width:0"><a class="card-title" href="http://localhost:8080/#/watch/v8">Breaking: markets react to today's announcement</a><div class="muted">Daily Brief</div><div class="muted">275K views • 3 hours ago</div></div></div></article><article class="card"><a class="card-link" href="http://localhost:8080/#/watch/v9" aria-label="Synthesizers from scratch: building a bass voice by Night Tapes"><div class="thumb" style="background:linear-gradient(135deg,hsl(280 70% 45%),hsl(340 70% 25%))" aria-hidden="true"><span class="thumb-title">Synthesizers from scratch: building a bass voice</span><span class="dur">24:40</span></div></a><div class="card-meta"><span class="avatar" style="background:hsl(57 60% 45%)" aria-hidden="true">N</span><div style="min-width:0"><a class="card-title" href="http://localhost:8080/#/watch/v9">Synthesizers from scratch: building a bass voice</a><div class="muted">Night Tapes</div><div class="muted">610K views • 8 months ago</div></div></div></article><article class="card"><a class="card-link" href="http://localhost:8080/#/watch/v10" aria-label="Rust vs Go: which should you learn in 2027? by CodeWithJo"><div class="thumb" style="background:linear-gradient(135deg,hsl(210 70% 45%),hsl(270 70% 25%))" aria-hidden="true"><span class="thumb-title">Rust vs Go: which should you learn in 2027?</span><span class="dur">16:00</span></div></a><div class="card-meta"><span class="avatar" style="background:hsl(16 60% 45%)" aria-hidden="true">C</span><div style="min-width:0"><a class="card-title" href="http://localhost:8080/#/watch/v10">Rust vs Go: which should you learn in 2027?</a><div class="muted">CodeWithJo</div><div class="muted">1.3M views • 11 months ago</div></div></div></article><article class="card"><a class="card-link" href="http://localhost:8080/#/watch/v11" aria-label="Co-op horror game with 4 friends (chaotic) by PixelPilot"><div class="thumb" style="background:linear-gradient(135deg,hsl(345 70% 45%),hsl(45 70% 25%))" aria-hidden="true"><span class="thumb-title">Co-op horror game with 4 friends (chaotic)</span><span class="dur">35:05</span></div></a><div class="card-meta"><span class="avatar" style="background:hsl(194 60% 45%)" aria-hidden="true">P</span><div style="min-width:0"><a class="card-title" href="http://localhost:8080/#/watch/v11">Co-op horror game with 4 friends (chaotic)</a><div class="muted">PixelPilot</div><div class="muted">745K views • 2 weeks ago</div></div></div></article><article class="card"><a class="card-link" href="http://localhost:8080/#/watch/v12" aria-label="Photosynthesis in 8 minutes by Cosmic Lab"><div class="thumb" style="background:linear-gradient(135deg,hsl(140 70% 45%),hsl(200 70% 25%))" aria-hidden="true"><span class="thumb-title">Photosynthesis in 8 minutes</span><span class="dur">8:16</span></div></a><div class="card-meta"><span class="avatar" style="background:hsl(309 60% 45%)" aria-hidden="true">C</span><div style="min-width:0"><a class="card-title" href="http://localhost:8080/#/watch/v12">Photosynthesis in 8 minutes</a><div class="muted">Cosmic Lab</div><div class="muted">1.6M views • 2 years ago</div></div></div></article><article class="card"><a class="card-link" href="http://localhost:8080/#/watch/v13" aria-label="Sourdough for beginners: zero waste starter by Kitchen Sprint"><div class="thumb" style="background:linear-gradient(135deg,hsl(35 70% 45%),hsl(95 70% 25%))" aria-hidden="true"><span class="thumb-title">Sourdough for beginners: zero waste starter</span><span class="dur">18:15</span></div></a><div class="card-meta"><span class="avatar" style="background:hsl(182 60% 45%)" aria-hidden="true">K</span><div style="min-width:0"><a class="card-title" href="http://localhost:8080/#/watch/v13">Sourdough for beginners: zero waste starter</a><div class="muted">Kitchen Sprint</div><div class="muted">388K views • 1 month ago</div></div></div></article><article class="card"><a class="card-link" href="http://localhost:8080/#/watch/v14" aria-label="Tokyo in 48 hours: the perfect itinerary by Wander Frame"><div class="thumb" style="background:linear-gradient(135deg,hsl(300 70% 45%),hsl(0 70% 25%))" aria-hidden="true"><span class="thumb-title">Tokyo in 48 hours: the perfect itinerary</span><span class="dur">17:20</span></div></a><div class="card-meta"><span class="avatar" style="background:hsl(82 60% 45%)" aria-hidden="true">W</span><div style="min-width:0"><a class="card-title" href="http://localhost:8080/#/watch/v14">Tokyo in 48 hours: the perfect itinerary</a><div class="muted">Wander Frame</div><div class="muted">2.2M views • 1 year ago</div></div></div></article><article class="card"><a class="card-link" href="http://localhost:8080/#/watch/v15" aria-label="Marathon training week 1 — what I actually ate by Full Time"><div class="thumb" style="background:linear-gradient(135deg,hsl(150 70% 45%),hsl(210 70% 25%))" aria-hidden="true"><span class="thumb-title">Marathon training week 1 — what I actually ate</span><span class="dur">10:55</span></div></a><div class="card-meta"><span class="avatar" style="background:hsl(174 60% 45%)" aria-hidden="true">F</span><div style="min-width:0"><a class="card-title" href="http://localhost:8080/#/watch/v15">Marathon training week 1 — what I actually ate</a><div class="muted">Full Time</div><div class="muted">204K views • 3 weeks ago</div></div></div></article><article class="card"><a class="card-link" href="http://localhost:8080/#/watch/v16" aria-label="Explained: how interest rates shape your mortgage by Daily Brief"><div class="thumb" style="background:linear-gradient(135deg,hsl(10 70% 45%),hsl(70 70% 25%))" aria-hidden="true"><span class="thumb-title">Explained: how interest rates shape your mortgage</span><span class="dur">13:00</span></div></a><div class="card-meta"><span class="avatar" style="background:hsl(179 60% 45%)" aria-hidden="true">D</span><div style="min-width:0"><a class="card-title" href="http://localhost:8080/#/watch/v16">Explained: how interest rates shape your mortgage</a><div class="muted">Daily Brief</div><div class="muted">129K views • 5 days ago</div></div></div></article><article class="card"><a class="card-link" href="http://localhost:8080/#/watch/v17" aria-label="Ambient piano for reading and rain by Night Tapes"><div class="thumb" style="background:linear-gradient(135deg,hsl(240 70% 45%),hsl(300 70% 25%))" aria-hidden="true"><span class="thumb-title">Ambient piano for reading and rain</span><span class="dur">2:00:00</span></div></a><div class="card-meta"><span class="avatar" style="background:hsl(57 60% 45%)" aria-hidden="true">N</span><div style="min-width:0"><a class="card-title" href="http://localhost:8080/#/watch/v17">Ambient piano for reading and rain</a><div class="muted">Night Tapes</div><div class="muted">5.5M views • 4 years ago</div></div></div></article><article class="card"><a class="card-link" href="http://localhost:8080/#/watch/v18" aria-label="Design systems in Figma, the practical way by CodeWithJo"><div class="thumb" style="background:linear-gradient(135deg,hsl(190 70% 45%),hsl(250 70% 25%))" aria-hidden="true"><span class="thumb-title">Design systems in Figma, the practical way</span><span class="dur">23:10</span></div></a><div class="card-meta"><span class="avatar" style="background:hsl(16 60% 45%)" aria-hidden="true">C</span><div style="min-width:0"><a class="card-title" href="http://localhost:8080/#/watch/v18">Design systems in Figma, the practical way</a><div class="muted">CodeWithJo</div><div class="muted">284K views • 7 months ago</div></div></div></article></div></section></div></main>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+/* ---------- Data (demo catalogue; set `src` to a real video URL to play it natively) ---------- */
+const VIDEOS = [
+  { id:"v1",  title:"Lo-fi beats for coding at midnight", channel:"Night Tapes", category:"Music", views:2840000, age:"2 years ago", duration:3612, hue:260, src:null, desc:"Three hours of mellow beats to keep you focused." },
+  { id:"v2",  title:"Building a React app from scratch in 20 minutes", channel:"CodeWithJo", category:"Tech", views:512000, age:"4 months ago", duration:1215, hue:200, src:null, desc:"A fast, practical walkthrough of components, state and routing." },
+  { id:"v3",  title:"Speedrunning the entire game in under an hour", channel:"PixelPilot", category:"Gaming", views:1930000, age:"1 year ago", duration:3290, hue:330, src:null, desc:"Route breakdown, tricks and every reset explained." },
+  { id:"v4",  title:"How black holes bend time", channel:"Cosmic Lab", category:"Education", views:8210000, age:"3 years ago", duration:845, hue:230, src:null, desc:"Gravity, spacetime and what happens at the event horizon." },
+  { id:"v5",  title:"Five-minute pasta you'll make every week", channel:"Kitchen Sprint", category:"Cooking", views:990000, age:"6 months ago", duration:312, hue:25, src:null, desc:"Pantry staples, one pan, zero stress." },
+  { id:"v6",  title:"Hidden coastal towns of Portugal", channel:"Wander Frame", category:"Travel", views:430000, age:"9 months ago", duration:1820, hue:170, src:null, desc:"Quiet villages, sea caves and the best seafood we found." },
+  { id:"v7",  title:"Highlights: the best goals of the season", channel:"Full Time", category:"Sports", views:3650000, age:"5 days ago", duration:742, hue:120, src:null, desc:"Every spectacular strike, save and celebration." },
+  { id:"v8",  title:"Breaking: markets react to today's announcement", channel:"Daily Brief", category:"News", views:275000, age:"3 hours ago", duration:530, hue:0, src:null, desc:"What it means for your portfolio, explained in plain language." },
+  { id:"v9",  title:"Synthesizers from scratch: building a bass voice", channel:"Night Tapes", category:"Music", views:610000, age:"8 months ago", duration:1480, hue:280, src:null, desc:"Oscillators, filters and envelopes — step by step." },
+  { id:"v10", title:"Rust vs Go: which should you learn in 2027?", channel:"CodeWithJo", category:"Tech", views:1270000, age:"11 months ago", duration:960, hue:210, src:null, desc:"Performance, ergonomics and career outlook compared." },
+  { id:"v11", title:"Co-op horror game with 4 friends (chaotic)", channel:"PixelPilot", category:"Gaming", views:745000, age:"2 weeks ago", duration:2105, hue:345, src:null, desc:"We lost every round. Almost every round." },
+  { id:"v12", title:"Photosynthesis in 8 minutes", channel:"Cosmic Lab", category:"Education", views:1560000, age:"2 years ago", duration:496, hue:140, src:null, desc:"Light, chlorophyll and the Calvin cycle, simply explained." },
+  { id:"v13", title:"Sourdough for beginners: zero waste starter", channel:"Kitchen Sprint", category:"Cooking", views:388000, age:"1 month ago", duration:1095, hue:35, src:null, desc:"Feed, bake and troubleshoot your first loaf." },
+  { id:"v14", title:"Tokyo in 48 hours: the perfect itinerary", channel:"Wander Frame", category:"Travel", views:2190000, age:"1 year ago", duration:1040, hue:300, src:null, desc:"Neighbourhoods, food stalls and a day trip to Nikko." },
+  { id:"v15", title:"Marathon training week 1 — what I actually ate", channel:"Full Time", category:"Sports", views:204000, age:"3 weeks ago", duration:655, hue:150, src:null, desc:"Honest training log with real numbers." },
+  { id:"v16", title:"Explained: how interest rates shape your mortgage", channel:"Daily Brief", category:"News", views:129000, age:"5 days ago", duration:780, hue:10, src:null, desc:"A calm breakdown of the mechanics behind the headlines." },
+  { id:"v17", title:"Ambient piano for reading and rain", channel:"Night Tapes", category:"Music", views:5480000, age:"4 years ago", duration:7200, hue:240, src:null, desc:"Two hours of soft piano over gentle rain." },
+  { id:"v18", title:"Design systems in Figma, the practical way", channel:"CodeWithJo", category:"Tech", views:284000, age:"7 months ago", duration:1390, hue:190, src:null, desc:"Tokens, components and variants that scale." }
+];
+
+/* ---------- Persistent state ---------- */
+const store = {
+  get(key, fallback){
+    try { const v = JSON.parse(localStorage.getItem("st:" + key)); return v ?? fallback; }
+    catch { return fallback; }
+  },
+  set(key, value){
+    try { localStorage.setItem("st:" + key, JSON.stringify(value)); } catch { /* storage full or blocked */ }
+  }
+};
+const state = {
+  liked: store.get("liked", []),
+  subs: store.get("subs", []),
+  history: store.get("history", []),
+  comments: store.get("comments", {}),
+  theme: store.get("theme", "dark")
+};
+const save = (key) => store.set(key, state[key]);
+
+/* ---------- Helpers ---------- */
+const $ = (sel, root = document) => root.querySelector(sel);
+const app = $("#app");
+let activeCat = "All";
+let teardowns = [];
+let toastTimer;
+
+function el(tag, props = {}, ...kids){
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)){
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "class") node.className = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v === true ? "" : String(v));
+  }
+  for (const kid of kids.flat()){
+    if (kid === null || kid === undefined || kid === false) continue;
+    node.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+  return node;
+}
+
+function fmtDur(seconds){
+  const s = Math.max(0, Math.floor(seconds));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  const p = (n) => String(n).padStart(2, "0");
+  return h ? `${h}:${p(m)}:${p(sec)}` : `${m}:${p(sec)}`;
+}
+function fmtCount(n){
+  const f = (x, suffix) => x.toFixed(x < 10 ? 1 : 0).replace(/\.0$/, "") + suffix;
+  return n >= 1e9 ? f(n / 1e9, "B") : n >= 1e6 ? f(n / 1e6, "M") : n >= 1e3 ? f(n / 1e3, "K") : String(n);
+}
+function timeAgo(ts){
+  const s = Math.floor((Date.now() - ts) / 1000);
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
+  return `${Math.floor(s / 86400)}d ago`;
+}
+function safeDecode(s){ try { return decodeURIComponent(s); } catch { return s; } }
+function hueOf(name){ let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
+function avatar(name){
+  return el("span", { class: "avatar", style: `background:hsl(${hueOf(name)} 60% 45%)`, "aria-hidden": "true" }, (name[0] || "?").toUpperCase());
+}
+function subsFor(channel){
+  return fmtCount(((channel.length * 7919) % 900 + 100) * 1000) + " subscribers";
+}
+function toast(msg){
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+function recordHistory(id){
+  state.history = [id, ...state.history.filter((x) => x !== id)].slice(0, 50);
+  save("history");
+}
+function toggleIn(list, value){
+  const i = list.indexOf(value);
+  if (i === -1) list.push(value); else list.splice(i, 1);
+  return i === -1; // true if now present
+}
+
+/* ---------- Components ---------- */
+function thumb(v){
+  return el("div", {
+    class: "thumb",
+    style: `background:linear-gradient(135deg,hsl(${v.hue} 70% 45%),hsl(${(v.hue + 60) % 360} 70% 25%))`,
+    "aria-hidden": "true"
+  }, el("span", { class: "thumb-title" }, v.title), el("span", { class: "dur" }, fmtDur(v.duration)));
+}
+function card(v){
+  return el("article", { class: "card" },
+    el("a", { class: "card-link", href: `#/watch/${v.id}`, "aria-label": `${v.title} by ${v.channel}` }, thumb(v)),
+    el("div", { class: "card-meta" },
+      avatar(v.channel),
+      el("div", { style: "min-width:0" },
+        el("a", { class: "card-title", href: `#/watch/${v.id}` }, v.title),
+        el("div", { class: "muted" }, v.channel),
+        el("div", { class: "muted" }, `${fmtCount(v.views)} views • ${v.age}`)
+      )
+    )
+  );
+}
+function row(v){
+  return el("article", { class: "row" },
+    el("a", { class: "row-thumb", href: `#/watch/${v.id}`, tabindex: "-1", "aria-hidden": "true" }, thumb(v)),
+    el("div", { class: "row-meta" },
+      el("a", { class: "card-title", href: `#/watch/${v.id}` }, v.title),
+      el("div", { class: "muted" }, `${fmtCount(v.views)} views • ${v.age}`),
+      el("div", { class: "muted" }, v.channel),
+      el("p", { class: "muted row-desc" }, v.desc)
+    )
+  );
+}
+function empty(text){ return el("p", { class: "empty" }, text); }
+
+/* ---------- Simulated player (used when a video has no `src`) ---------- */
+function makePlayer(v){
+  if (v.src){
+    return el("video", { class: "player-video", controls: true, preload: "metadata", playsinline: true, src: v.src, "aria-label": v.title });
+  }
+  const canvas = el("canvas", { class: "player-canvas", width: 1280, height: 720, "aria-hidden": "true" });
+  const ctx = canvas.getContext("2d");
+  const playBtn = el("button", { class: "icon-btn", type: "button", "aria-label": "Play" }, "▶");
+  const seek = el("input", { class: "seek", type: "range", min: 0, max: v.duration, step: 0.1, value: 0, "aria-label": "Seek" });
+  const timeEl = el("span", { class: "time" });
+  const wrap = el("div", { class: "player", tabindex: "0", "aria-label": "Video player. Space to play or pause, arrow keys to seek." },
+    canvas, el("div", { class: "controls" }, playBtn, seek, timeEl));
+
+  let pos = 0, playing = false, raf = 0, prev = 0;
+
+  const paint = () => {
+    const g = ctx.createLinearGradient(0, 0, 1280, 720);
+    g.addColorStop(0, `hsl(${v.hue} 70% 40%)`);
+    g.addColorStop(1, `hsl(${(v.hue + 80) % 360} 70% 18%)`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 1280, 720);
+    for (let i = 0; i < 12; i++){
+      const a = pos * 0.8 + i;
+      const x = 640 + Math.cos(a * 0.7 + i) * 420;
+      const y = 360 + Math.sin(a + i * 0.5) * 220;
+      ctx.beginPath();
+      ctx.arc(x, y, 40 + i * 6, 0, Math.PI * 2);
+      ctx.fillStyle = `hsl(${(v.hue + i * 20) % 360} 80% 60% / 0.15)`;
+      ctx.fill();
+    }
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.font = "600 56px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(v.title.slice(0, 44), 640, 360);
+  };
+  const render = () => {
+    seek.value = pos;
+    timeEl.textContent = `${fmtDur(pos)} / ${fmtDur(v.duration)}`;
+    playBtn.textContent = playing ? "❚❚" : "▶";
+    playBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
+    paint();
+  };
+  const frame = (ts) => {
+    if (prev) pos = Math.min(v.duration, pos + (ts - prev) / 1000);
+    prev = ts;
+    if (pos >= v.duration){ setPlaying(false); return; }
+    render();
+    raf = requestAnimationFrame(frame);
+  };
+  const setPlaying = (on) => {
+    if (on && pos >= v.duration) pos = 0;
+    playing = on;
+    cancelAnimationFrame(raf);
+    prev = 0;
+    if (on) raf = requestAnimationFrame(frame);
+    render();
+  };
+
+  playBtn.addEventListener("click", () => setPlaying(!playing));
+  seek.addEventListener("input", () => { pos = Number(seek.value); render(); });
+  wrap.addEventListener("keydown", (e) => {
+    if (e.key === " " || e.key === "k"){ e.preventDefault(); setPlaying(!playing); }
+    else if (e.key === "ArrowRight"){ e.preventDefault(); pos = Math.min(v.duration, pos + 5); render(); }
+    else if (e.key === "ArrowLeft"){ e.preventDefault(); pos = Math.max(0, pos - 5); render(); }
+  });
+  teardowns.push(() => { cancelAnimationFrame(raf); playing = false; });
+  render();
+  return wrap;
+}
+
+function commentsSection(id){
+  const countEl = el("h2", { class: "comments-title" });
+  const list = el("ul", { class: "comments", "aria-label": "Comments" });
+
+  const draw = () => {
+    const items = state.comments[id] || [];
+    countEl.textContent = `${items.length} comment${items.length === 1 ? "" : "s"}`;
+    list.replaceChildren(...(items.length
+      ? items.map((c) => el("li", { class: "comment" },
+          avatar("You"),
+          el("div", { style: "flex:1;min-width:0" },
+            el("div", {}, el("strong", {}, c.author), " ", el("span", { class: "muted" }, timeAgo(c.ts))),
+            el("p", {}, c.text),
+            el("button", { class: "link-btn", type: "button", onclick: () => {
+              state.comments[id] = (state.comments[id] || []).filter((x) => x.id !== c.id);
+              save("comments");
+              draw();
+              toast("Comment deleted");
+            } }, "Delete")
+          )))
+      : [el("li", { class: "muted" }, "No comments yet. Be the first!")]));
+  };
+
+  const textarea = el("textarea", { rows: 2, maxlength: 500, placeholder: "Add a comment…", "aria-label": "Add a comment" });
+  const form = el("form", { class: "comment-form", onsubmit: (e) => {
+    e.preventDefault();
+    const text = textarea.value.trim();
+    if (!text) return;
+    const list2 = (state.comments[id] ||= []);
+    list2.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), author: "You", text, ts: Date.now() });
+    save("comments");
+    textarea.value = "";
+    draw();
+    toast("Comment posted");
+  } }, textarea, el("button", { class: "btn primary", type: "submit" }, "Comment"));
+
+  draw();
+  return el("section", { class: "comments-section" }, countEl, form, list);
+}
+
+/* ---------- Views ---------- */
+function renderHome(){
+  const cats = ["All", ...new Set(VIDEOS.map((v) => v.category))];
+  const chips = el("div", { class: "chips", role: "group", "aria-label": "Filter by category" },
+    cats.map((c) => el("button", { class: "chip", type: "button", "aria-pressed": String(c === activeCat),
+      onclick: () => { activeCat = c; route(); } }, c)));
+  const list = VIDEOS.filter((v) => activeCat === "All" || v.category === activeCat);
+  return el("section", {}, chips,
+    list.length ? el("div", { class: "grid" }, list.map(card)) : empty("No videos in this category."));
+}
+
+function renderSearch(q){
+  const needle = q.trim().toLowerCase();
+  const results = needle
+    ? VIDEOS.filter((v) => [v.title, v.channel, v.category, v.desc].join(" ").toLowerCase().includes(needle))
+    : [];
+  return el("section", {},
+    el("h1", { class: "page-title" }, needle ? `Results for “${q.trim()}”` : "Search"),
+    results.length
+      ? el("div", { class: "results" }, results.map(row))
+      : empty(needle ? `No results for “${q.trim()}”.` : "Type something in the search box above."));
+}
+
+function renderSubscriptions(){
+  const list = VIDEOS.filter((v) => state.subs.includes(v.channel));
+  return el("section", {},
+    el("h1", { class: "page-title" }, "Subscriptions"),
+    list.length
+      ? el("div", { class: "grid" }, list.map(card))
+      : empty("You're not subscribed to any channels yet. Browse Home to find some."));
+}
+
+function renderHistory(){
+  const items = state.history.map((id) => VIDEOS.find((v) => v.id === id)).filter(Boolean);
+  return el("section", {},
+    el("div", { class: "page-head" },
+      el("h1", { class: "page-title" }, "Watch history"),
+      items.length ? el("button", { class: "btn", type: "button", onclick: () => {
+        state.history = []; save("history"); route(); toast("History cleared");
+      } }, "Clear history") : null),
+    items.length
+      ? el("div", { class: "results" }, items.map((v) => row(v)))
+      : empty("Videos you watch will appear here."));
+}
+
+function renderWatch(id){
+  const v = VIDEOS.find((x) => x.id === id);
+  if (!v) return el("section", {}, el("h1", { class: "page-title" }, "Video not found"),
+    el("p", { class: "empty" }, el("a", { href: "#/" }, "Back to home")));
+  recordHistory(id);
+
+  const likeBtn = el("button", { class: "btn", type: "button", "aria-pressed": String(state.liked.includes(id)) });
+  const paintLike = () => {
+    const on = state.liked.includes(id);
+    likeBtn.setAttribute("aria-pressed", String(on));
+    likeBtn.textContent = on ? "👍 Liked" : "👍 Like";
+  };
+  likeBtn.addEventListener("click", () => {
+    toggleIn(state.liked, id); save("liked"); paintLike();
+  });
+  paintLike();
+
+  const subBtn = el("button", { class: "btn", type: "button" });
+  const paintSub = () => {
+    const on = state.subs.includes(v.channel);
+    subBtn.setAttribute("aria-pressed", String(on));
+    subBtn.textContent = on ? "✓ Subscribed" : "Subscribe";
+  };
+  subBtn.addEventListener("click", () => {
+    const nowOn = toggleIn(state.subs, v.channel); save("subs"); paintSub();
+    toast(nowOn ? `Subscribed to ${v.channel}` : `Unsubscribed from ${v.channel}`);
+  });
+  paintSub();
+
+  const shareBtn = el("button", { class: "btn", type: "button", onclick: async () => {
+    try { await navigator.clipboard.writeText(location.href); toast("Link copied"); }
+    catch { toast("Copy failed — copy the address bar URL instead"); }
+  } }, "↗ Share");
+
+  const channelRow = el("div", { class: "channel-row" },
+    el("div", { class: "channel" },
+      avatar(v.channel),
+      el("div", {}, el("div", { class: "channel-name" }, v.channel), el("div", { class: "muted" }, subsFor(v.channel)))),
+    el("div", { class: "actions" }, subBtn, likeBtn, shareBtn));
+
+  const related = VIDEOS
+    .filter((x) => x.id !== id)
+    .sort((a, b) => (b.category === v.category) - (a.category === v.category))
+    .slice(0, 15);
+
+  return el("div", { class: "watch" },
+    el("div", { style: "min-width:0" },
+      makePlayer(v),
+      el("div", { class: "info" },
+        el("h1", { class: "watch-title" }, v.title),
+        el("div", { class: "muted" }, `${fmtCount(v.views)} views • ${v.age}`),
+        channelRow,
+        el("p", { class: "desc" }, v.desc)),
+      commentsSection(id)),
+    el("aside", { class: "watch-side", "aria-label": "Related videos" },
+      el("div", { class: "side-list" }, related.map(row))));
+}
+
+/* ---------- Router ---------- */
+function route(){
+  while (teardowns.length) teardowns.pop()();
+  document.body.classList.remove("nav-open");
+  $("#menu-btn").setAttribute("aria-expanded", "false");
+
+  const hash = location.hash.replace(/^#\/?/, "");
+  const [path = "", qs = ""] = hash.split("?");
+  const parts = path.split("/").filter(Boolean).map(safeDecode);
+  const params = new URLSearchParams(qs);
+  const section = parts[0] || "";
+
+  let view, title = "StreamTube";
+  if (section === "watch" && parts[1]){
+    view = renderWatch(parts[1]);
+    const v = VIDEOS.find((x) => x.id === parts[1]);
+    if (v) title = v.title;
+  } else if (section === "search"){
+    const q = params.get("q") || "";
+    view = renderSearch(q);
+    $("#search-input").value = q;
+    title = q ? `Search: ${q}` : "Search";
+  } else if (section === "subscriptions"){
+    view = renderSubscriptions(); title = "Subscriptions";
+  } else if (section === "history"){
+    view = renderHistory(); title = "Watch history";
+  } else {
+    view = renderHome();
+  }
+
+  app.replaceChildren(view);
+  document.title = title === "StreamTube" ? title : `${title} · StreamTube`;
+  document.querySelectorAll("#sidebar a").forEach((a) => {
+    if (a.getAttribute("href") === `#/${section}`) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Wiring ---------- */
+document.documentElement.dataset.theme = state.theme === "light" ? "light" : "dark";
+
+$("#theme-btn").addEventListener("click", () => {
+  state.theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = state.theme;
+  save("theme");
+});
+
+$("#menu-btn").addEventListener("click", () => {
+  const open = document.body.classList.toggle("nav-open");
+  $("#menu-btn").setAttribute("aria-expanded", String(open));
+});
+
+$("#search-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const q = $("#search-input").value.trim();
+  location.hash = q ? `#/search?q=${encodeURIComponent(q)}` : "#/";
+});
+
+window.addEventListener("hashchange", route);
+window.addEventListener("keydown", (e) => {
+  if (e.key === "/" && document.activeElement?.tagName !== "INPUT" && document.activeElement?.tagName !== "TEXTAREA"){
+    e.preventDefault();
+    $("#search-input").focus();
+  }
+});
+route();
+</script>
+
+
+</body></html>

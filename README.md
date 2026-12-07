@@ -29,6 +29,13 @@ Use these three sites to run the same tests yourself:
 - **Ubiquitous AI:** [ubiquitousai.dev](https://www.ubiquitousai.dev/)
 - **Claude:** [Claude Code](https://claude.com/product/claude-code)
 
+**Today's same-prompt outputs (YouTube-style video sites):**
+
+- [Streamly — Video Platform](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/dec7/streamly-video-platform.html)
+- [StreamHub](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/dec7/streamhub.html)
+- [StreamTube](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/dec7/streamtube.html)
+- [Streamly — Video discovery](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/dec7/streamly-video-discovery.html)
+
 The [Rock Benchmark](https://rockbench.dev) was not used for every test, only some.
 
 ### Same prompt, timing comparison (16:04 to 16:24)

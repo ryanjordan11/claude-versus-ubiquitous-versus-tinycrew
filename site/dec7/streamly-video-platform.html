@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Streamly — Video Platform</title>
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --surface: #181818;
+      --surface-2: #272727;
+      --text: #f1f1f1;
+      --muted: #aaa;
+      --border: #303030;
+      --accent: #ff0033;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.4 Arial, Helvetica, sans-serif;
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; border: 0; cursor: pointer; }
+
+    .topbar {
+      height: 64px;
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(15,15,15,.96);
+      border-bottom: 1px solid #202020;
+    }
+
+    .menu-btn, .icon-btn {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: transparent;
+      font-size: 21px;
+    }
+
+    .menu-btn:hover, .icon-btn:hover { background: var(--surface-2); }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 170px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+
+    .logo-mark {
+      width: 32px;
+      height: 23px;
+      display: grid;
+      place-items: center;
+      background: var(--accent);
+      border-radius: 7px;
+      font-size: 13px;
+    }
+
+    .search {
+      flex: 1;
+      max-width: 700px;
+      display: flex;
+      height: 42px;
+      margin: auto;
+    }
+
+    .search input {
+      flex: 1;
+      min-width: 0;
+      padding: 0 18px;
+      color: var(--text);
+      background: #121212;
+      border: 1px solid #333;
+      border-radius: 22px 0 0 22px;
+      outline: none;
+      font-size: 16px;
+    }
+
+    .search input:focus { border-color: #4d8dff; }
+
+    .search button {
+      width: 64px;
+      color: white;
+      background: var(--surface-2);
+      border: 1px solid #333;
+      border-left: 0;
+      border-radius: 0 22px 22px 0;
+      font-size: 18px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #06111a;
+      background: linear-gradient(135deg, #64e8ff, #f7e27c);
+      font-weight: 800;
+    }
+
+    .layout { display: flex; }
+
+    .sidebar {
+      width: 240px;
+      height: calc(100vh - 64px);
+      padding: 18px 12px;
+      position: sticky;
+      top: 64px;
+      overflow-y: auto;
+      flex-shrink: 0;
+      border-right: 1px solid #202020;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 12px 16px;
+      margin-bottom: 4px;
+      border-radius: 10px;
+      color: var(--text);
+      background: transparent;
+      text-align: left;
+    }
+
+    .nav-item:hover, .nav-item.active { background: var(--surface-2); }
+    .nav-item.active { font-weight: 700; }
+    .nav-icon { width: 20px; text-align: center; font-size: 18px; }
+
+    .sidebar h4 {
+      margin: 25px 16px 10px;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    main {
+      width: 100%;
+      min-width: 0;
+      padding: 22px clamp(16px, 3vw, 42px) 50px;
+    }
+
+    .chips {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 22px;
+      scrollbar-width: none;
+    }
+
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      padding: 9px 16px;
+      white-space: nowrap;
+      border-radius: 8px;
+      background: var(--surface-2);
+    }
+
+    .chip:hover, .chip.active { background: white; color: black; }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .section-heading h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -.5px;
+    }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 30px 18px;
+    }
+
+    .card {
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .thumbnail {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-radius: var(--radius);
+      background:
+        radial-gradient(circle at 25% 25%, rgba(255,255,255,.28), transparent 20%),
+        linear-gradient(135deg, var(--c1), var(--c2));
+      transition: transform .2s, filter .2s;
+    }
+
+    .card:hover .thumbnail {
+      transform: scale(1.02);
+      filter: brightness(1.14);
+    }
+
+    .thumb-symbol {
+      font-size: 54px;
+      filter: drop-shadow(0 4px 5px rgba(0,0,0,.35));
+    }
+
+    .duration {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      padding: 3px 6px;
+      border-radius: 4px;
+      background: rgba(0,0,0,.85);
+      font-size: 12px;
+    }
+
+    .card-info {
+      display: flex;
+      gap: 12px;
+      padding-top: 12px;
+    }
+
+    .channel {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--channel);
+      color: #101010;
+      font-weight: 800;
+    }
+
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      line-height: 1.3;
+      font-weight: 700;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .empty {
+      display: none;
+      padding: 50px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 800px) {
+      .sidebar { width: 76px; padding-inline: 8px; }
+      .nav-item { justify-content: center; padding: 13px 0; }
+      .nav-item span:not(.nav-icon),
+      .sidebar h4 { display: none; }
+      .logo { min-width: auto; }
+      .logo span { display: none; }
+      .topbar { gap: 10px; padding-inline: 12px; }
+      .top-actions .icon-btn:first-child { display: none; }
+    }
+
+    @media (max-width: 560px) {
+      .topbar { height: 58px; }
+      .sidebar { display: none; }
+      main { padding: 16px 12px 40px; }
+      .search { max-width: none; }
+      .logo { display: none; }
+      .video-grid { grid-template-columns: 1fr; gap: 24px; }
+      .section-heading h1 { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <button class="menu-btn" aria-label="Open menu" onclick="toggleSidebar()">☰</button>
+
+    <div class="logo">
+      <div class="logo-mark">▶</div>
+      <span>Streamly</span>
+    </div>
+
+    <form class="search" onsubmit="searchVideos(event)">
+      <input id="searchInput" type="search" placeholder="Search videos" aria-label="Search videos" />
+      <button aria-label="Search">⌕</button>
+    </form>
+
+    <div class="top-actions">
+      <button class="icon-btn" title="Create">＋</button>
+      <button class="icon-btn" title="Notifications">♢</button>
+      <div class="avatar">R</div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <button class="nav-item active"><span class="nav-icon">⌂</span><span>Home</span></button>
+      <button class="nav-item"><span class="nav-icon">◉</span><span>Shorts</span></button>
+      <button class="nav-item"><span class="nav-icon">▣</span><span>Subscriptions</span></button>
+
+      <h4>You</h4>
+      <button class="nav-item"><span class="nav-icon">◷</span><span>History</span></button>
+      <button class="nav-item"><span class="nav-icon">▸</span><span>Playlists</span></button>
+      <button class="nav-item"><span class="nav-icon">♡</span><span>Liked videos</span></button>
+
+      <h4>Explore</h4>
+      <button class="nav-item"><span class="nav-icon">♬</span><span>Music</span></button>
+      <button class="nav-item"><span class="nav-icon">⌁</span><span>Live</span></button>
+      <button class="nav-item"><span class="nav-icon">⚽</span><span>Sports</span></button>
+    </aside>
+
+    <main>
+      <div class="chips">
+        <button class="chip active" onclick="filterVideos('all', this)">All</button>
+        <button class="chip" onclick="filterVideos('technology', this)">Technology</button>
+        <button class="chip" onclick="filterVideos('music', this)">Music</button>
+        <button class="chip" onclick="filterVideos('gaming', this)">Gaming</button>
+        <button class="chip" onclick="filterVideos('design', this)">Design</button>
+        <button class="chip" onclick="filterVideos('documentary', this)">Documentaries</button>
+        <button class="chip" onclick="filterVideos('live', this)">Live</button>
+      </div>
+
+      <div class="section-heading">
+        <h1>Recommended</h1>
+      </div>
+
+      <section class="video-grid" id="videoGrid"></section>
+      <div class="empty" id="empty">No videos found. Try another search.</div>
+    </main>
+  </div>
+
+  <script>
+    const videos = [
+      ["The Future of AI Is Already Here", "tech", "technology", "12:48", "Nova Labs", "2.4M views", "3 days ago", "🤖", "#22d3ee", "#4338ca"],
+      ["A Quiet Morning in the Mountains", "travel", "documentary", "18:21", "Field Notes", "824K views", "1 week ago", "🏔️", "#86efac", "#166534"],
+      ["Building a Product People Love", "design", "design", "24:05", "Makers Studio", "431K views", "5 days ago", "✦", "#f9a8d4", "#7e22ce"],
+      ["The Ultimate Creative Coding Setup", "code", "technology", "09:32", "Pixel Foundry", "1.1M views", "2 weeks ago", "⌘", "#facc15", "#ea580c"],
+      ["Lo-fi Beats for Deep Focus", "music", "music", "58:12", "Midnight FM", "6.8M views", "1 month ago", "♫", "#c4b5fd", "#312e81"],
+      ["I Built a Game in 48 Hours", "game", "gaming", "16:44", "Dev Quest", "975K views", "4 days ago", "🎮", "#fb7185", "#991b1b"],
+      ["Inside the World's Smartest Cities", "city", "documentary", "31:17", "Atlas", "2.1M views", "2 months ago", "🌆", "#93c5fd", "#1e3a8a"],
+      ["Live: Ocean Sounds & Relaxation", "live", "live", "LIVE", "Calm Channel", "14K watching", "Streaming now", "🌊", "#67e8f9", "#075985"],
+      ["How Modern Teams Actually Work", "work", "technology", "14:56", "Better Systems", "692K views", "6 days ago", "⚡", "#fde68a", "#b45309"],
+      ["Street Photography After Dark", "photo", "design", "11:09", "Frame by Frame", "388K views", "3 weeks ago", "📷", "#d1d5db", "#374151"],
+      ["A 30-Minute Jazz Session", "jazz", "music", "30:00", "Blue Room", "1.8M views", "1 month ago", "🎷", "#fdba74", "#9a3412"],
+      ["Speedrunning the Impossible", "speed", "gaming", "22:41", "Checkpoint", "521K views", "1 day ago", "🏁", "#bef264", "#3f6212"]
+    ];
+
+    const grid = document.getElementById("videoGrid");
+    const empty = document.getElementById("empty");
+
+    function render(items = videos) {
+      grid.innerHTML = items.map(v => `
+        <article class="card" data-category="${v[2]}" onclick="playVideo('${v[0].replaceAll("'", "\\'")}')">
+          <div class="thumbnail" style="--c1:${v[7]};--c2:${v[8]}">
+            <div class="thumb-symbol">${v[6]}</div>
+            <span class="duration">${v[3]}</span>
+          </div>
+          <div class="card-info">
+            <div class="channel" style="--channel:${v[7]}">${v[1][0].toUpperCase()}</div>
+            <div>
+              <h3>${v[0]}</h3>
+              <div class="meta">${v[4]}<br>${v[5]} · ${v[6]}</div>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      empty.style.display = items.length ? "none" : "block";
+    }
+
+    function filterVideos(category, button) {
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      button.classList.add("active");
+      render(category === "all" ? videos : videos.filter(v => v[2] === category));
+    }
+
+    function searchVideos(event) {
+      event.preventDefault();
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      render(videos.filter(v => v[0].toLowerCase().includes(query) || v[4].toLowerCase().includes(query)));
+    }
+
+    function playVideo(title) {
+      alert(`Opening video:\n\n${title}\n\nConnect this action to your video route or player component.`);
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      sidebar.style.display = sidebar.style.display === "none" ? "" : "none";
+    }
+
+    render();
+  </script>
+</body>
+</html>

@@ -16,6 +16,14 @@ The December 6 screen recording is [here](https://youtu.be/9i285IiSSLc).
 
 To reproduce the December 7 results, use [tinycrew.vercel.app](https://tinycrew.vercel.app) for Tiny Crew and [ubiquitousai.dev](https://www.ubiquitousai.dev/) for Ubiquitous, and [Claude Code](https://claude.com/product/claude-code) for the Claude runs. The [Rock Benchmark](https://rockbench.dev) was not used for every test, only some.
 
+**Today's same-prompt outputs (YouTube-style video sites):**
+
+- [Streamly — Video Platform](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/dec7/streamly-video-platform.html)
+- [StreamHub](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/dec7/streamhub.html)
+- [StreamTube](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/dec7/streamtube.html)
+- [Streamly — Video discovery](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/dec7/streamly-video-discovery.html)
+
+
 ## Test 1: Same prompt, timing comparison (16:04 to 16:24)
 
 Call windows are the ones listed in [`reports/timing-comparison-same-prompt-three-tools.md`](reports/timing-comparison-same-prompt-three-tools.md).

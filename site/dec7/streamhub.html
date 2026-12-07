@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="StreamHub – a responsive, YouTube-style video platform clone.">
+<title>StreamHub</title>
+<style>
+  :root {
+    --bg: #0f0f0f; --bg2: #181818; --bg3: #272727; --text: #f1f1f1; --muted: #aaaaaa;
+    --border: #303030; --hover: #272727; --accent: #ff0033; --blue: #3ea6ff;
+    --header-h: 56px; --sidebar-w: 240px;
+  }
+  body.light {
+    --bg: #ffffff; --bg2: #f9f9f9; --bg3: #f2f2f2; --text: #0f0f0f; --muted: #606060;
+    --border: #e5e5e5; --hover: #f2f2f2;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: Roboto, "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: 0; padding: 0; }
+  a { color: inherit; text-decoration: none; }
+  h1, h2, h3, h4, p { margin: 0; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .icon { width: 24px; height: 24px; fill: currentColor; flex-shrink: 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* ---------- Header ---------- */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--header-h); z-index: 100;
+    display: flex; align-items: center; gap: 16px; padding: 0 16px; background: var(--bg);
+  }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
+  }
+  .icon-btn:hover { background: var(--hover); }
+  .logo { display: flex; align-items: center; gap: 4px; font-weight: 700; font-size: 20px; letter-spacing: -0.5px; }
+  .logo-mark {
+    width: 30px; height: 22px; border-radius: 6px; background: var(--accent); display: grid; place-items: center;
+  }
+  .logo-mark svg { width: 14px; height: 14px; fill: #fff; margin-left: 2px; }
+  .search { flex: 1; display: flex; max-width: 640px; margin: 0 auto; }
+  .search input {
+    flex: 1; min-width: 0; height: 40px; padding: 0 16px; border-radius: 40px 0 0 40px;
+    border: 1px solid var(--border); background: var(--bg); outline: none;
+  }
+  .search input:focus { border-color: var(--blue); }
+  .search button {
+    width: 64px; height: 40px; border-radius: 0 40px 40px 0; border: 1px solid var(--border);
+    border-left: 0; background: var(--bg3); display: grid; place-items: center;
+  }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .avatar-hdr {
+    width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #7c3aed, #ff0033);
+    color: #fff; font-weight: 600; font-size: 13px; display: grid; place-items: center;
+  }
+
+  /* ---------- Layout ---------- */
+  .layout { padding-top: var(--header-h); display: flex; min-height: 100vh; }
+  .sidebar {
+    position: fixed; top: var(--header-h); left: 0; bottom: 0; width: var(--sidebar-w);
+    overflow-y: auto; padding: 12px 12px 24px; background: var(--bg); z-index: 90;
+    transition: transform .2s ease;
+  }
+  .nav-link {
+    display: flex; align-items: center; gap: 24px; height: 40px; padding: 0 12px; border-radius: 10px; font-size: 14px;
+  }
+  .nav-link:hover { background: var(--hover); }
+  .nav-link.active { background: var(--bg3); font-weight: 600; }
+  .nav-title { font-size: 16px; font-weight: 600; padding: 12px; }
+  .sidebar hr { border: 0; border-top: 1px solid var(--border); margin: 12px 0; }
+  .sidebar .small { font-size: 12px; color: var(--muted); padding: 0 12px; line-height: 1.5; }
+  main { margin-left: var(--sidebar-w); flex: 1; min-width: 0; padding: 16px 24px 48px; transition: margin .2s ease; }
+  body.collapsed .sidebar { transform: translateX(-100%); }
+  body.collapsed main { margin-left: 0; }
+  .backdrop { display: none; position: fixed; inset: var(--header-h) 0 0 0; background: rgba(0,0,0,.5); z-index: 80; }
+
+  @media (max-width: 899px) {
+    main { margin-left: 0; }
+    .sidebar { transform: translateX(-100%); box-shadow: 0 0 20px rgba(0,0,0,.4); }
+    body.drawer .sidebar { transform: none; }
+    body.drawer .backdrop { display: block; }
+    .search button span.lbl { display: none; }
+  }
+  @media (max-width: 600px) {
+    .logo-text { display: none; }
+    main { padding: 12px; }
+  }
+
+  /* ---------- Chips & grid ---------- */
+  .chips { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 12px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0; padding: 7px 12px; border-radius: 8px; background: var(--bg3); font-size: 14px; white-space: nowrap;
+  }
+  .chip:hover { filter: brightness(1.15); }
+  .chip.active { background: var(--text); color: var(--bg); font-weight: 600; }
+  .page-head { margin: 8px 0 16px; font-size: 20px; font-weight: 600; }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 32px 16px;
+  }
+  .card { display: block; min-width: 0; }
+  .thumb {
+    position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card:hover .thumb { border-radius: 0; }
+  .thumb-title {
+    color: #fff; font-weight: 700; font-size: 18px; text-align: center; padding: 16px; line-height: 1.25;
+    text-shadow: 0 2px 8px rgba(0,0,0,.45); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .duration {
+    position: absolute; right: 6px; bottom: 6px; background: rgba(0,0,0,.85); color: #fff;
+    font-size: 12px; font-weight: 600; padding: 2px 5px; border-radius: 4px; font-variant-numeric: tabular-nums;
+  }
+  .card-meta { display: flex; gap: 12px; margin-top: 12px; }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%; color: #fff; font-weight: 600; flex-shrink: 0;
+    display: grid; place-items: center; font-size: 15px;
+  }
+  .card-text { min-width: 0; }
+  .card-text h3 {
+    font-size: 15px; font-weight: 600; line-height: 1.35; margin-bottom: 4px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .meta-line { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  .empty { text-align: center; padding: 72px 16px; color: var(--muted); }
+  .empty h2 { color: var(--text); font-size: 20px; margin-bottom: 8px; }
+  .empty a { color: var(--blue); }
+
+  /* ---------- Watch page ---------- */
+  .watch { display: grid; grid-template-columns: minmax(0, 1fr) 402px; gap: 24px; max-width: 1600px; }
+  @media (max-width: 1100px) { .watch { grid-template-columns: minmax(0, 1fr); } }
+  .player {
+    position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; width: 100%;
+  }
+  .player:fullscreen { border-radius: 0; }
+  .player canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; }
+  .controls {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 32px 12px 8px; color: #fff;
+    background: linear-gradient(transparent, rgba(0,0,0,.8)); opacity: 0; transition: opacity .2s;
+  }
+  .player:hover .controls, .player:focus-within .controls, .player.paused .controls { opacity: 1; }
+  @media (hover: none) { .controls { opacity: 1; } }
+  .progress input[type=range] { width: 100%; accent-color: var(--accent); margin: 0 0 6px; cursor: pointer; }
+  .controls-row { display: flex; align-items: center; gap: 6px; }
+  .ctl-btn { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+  .ctl-btn:hover { background: rgba(255,255,255,.18); }
+  .ctl-btn .icon { fill: #fff; }
+  .time { font-size: 13px; font-variant-numeric: tabular-nums; margin-left: 4px; white-space: nowrap; }
+  .spacer { flex: 1; }
+  .vol { width: 80px; accent-color: #fff; }
+  .speed {
+    background: rgba(0,0,0,.4); color: #fff; border: 1px solid rgba(255,255,255,.3); border-radius: 6px; padding: 4px 6px;
+  }
+  .speed option { color: #000; }
+  .w-title { font-size: 20px; font-weight: 600; line-height: 1.35; margin: 14px 0 12px; }
+  .w-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .w-channel { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .w-channel .name { font-weight: 600; font-size: 16px; }
+  .w-channel .sub-count { font-size: 12px; color: var(--muted); }
+  .btn-subscribe {
+    background: var(--text); color: var(--bg); font-weight: 600; font-size: 14px; border-radius: 20px; padding: 10px 16px; white-space: nowrap;
+  }
+  .btn-subscribe.on { background: var(--bg3); color: var(--text); }
+  .pill { display: flex; align-items: center; background: var(--bg3); border-radius: 20px; overflow: hidden; }
+  .pill button {
+    display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; font-size: 14px; font-weight: 500;
+  }
+  .pill button:hover { background: var(--hover); }
+  .pill button.on { color: var(--blue); }
+  .pill .divider { width: 1px; height: 20px; background: var(--border); }
+  .pill button .icon { width: 20px; height: 20px; }
+  .btn-round {
+    display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 20px; background: var(--bg3);
+    font-size: 14px; font-weight: 500;
+  }
+  .btn-round:hover { background: var(--hover); }
+  .btn-round .icon { width: 20px; height: 20px; }
+  .w-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .desc {
+    background: var(--bg3); border-radius: 12px; padding: 12px; margin-top: 12px; font-size: 14px; line-height: 1.6;
+    white-space: pre-wrap; word-wrap: break-word;
+  }
+  .desc .stats { font-weight: 600; margin-bottom: 6px; }
+  .comments { margin-top: 24px; }
+  .comments h3 { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+  .comment-form { display: flex; gap: 12px; margin-bottom: 24px; }
+  .comment-form textarea {
+    flex: 1; min-height: 40px; resize: vertical; background: transparent; border: 0; border-bottom: 1px solid var(--border);
+    padding: 6px 2px; outline: none;
+  }
+  .comment-form textarea:focus { border-bottom-color: var(--text); }
+  .comment-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+  .btn-ghost { padding: 8px 14px; border-radius: 18px; font-weight: 600; color: var(--muted); }
+  .btn-ghost:hover { background: var(--hover); }
+  .btn-primary {
+    padding: 8px 14px; border-radius: 18px; font-weight: 600; background: var(--blue); color: #0f0f0f;
+  }
+  .btn-primary:disabled { opacity: .4; cursor: not-allowed; }
+  .comment { display: flex; gap: 12px; margin-bottom: 20px; }
+  .comment .c-body { min-width: 0; }
+  .comment .c-author { font-size: 13px; font-weight: 600; }
+  .comment .c-author span { font-weight: 400; color: var(--muted); margin-left: 6px; }
+  .comment .c-text { font-size: 14px; margin-top: 4px; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; }
+
+  .related { display: flex; flex-direction: column; gap: 10px; }
+  .rel-card { display: flex; gap: 8px; }
+  .rel-thumb {
+    position: relative; width: 168px; flex-shrink: 0; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .rel-thumb .duration { font-size: 11px; padding: 1px 4px; right: 4px; bottom: 4px; }
+  .rel-thumb .thumb-title { font-size: 11px; padding: 6px; -webkit-line-clamp: 2; }
+  .rel-text { min-width: 0; }
+  .rel-text h4 {
+    font-size: 14px; font-weight: 600; line-height: 1.35; margin-bottom: 4px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg);
+    padding: 12px 18px; border-radius: 8px; font-size: 14px; font-weight: 500; z-index: 300; box-shadow: 0 4px 16px rgba(0,0,0,.3);
+    animation: toast-in .2s ease;
+  }
+  @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body class="collapsed-init">
+<noscript><div style="padding:24px;font-family:sans-serif">StreamHub requires JavaScript to run.</div></noscript>
+
+<header class="topbar">
+  <button class="icon-btn" id="menuBtn" aria-label="Toggle navigation" aria-controls="sidebar">
+    <svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+  </button>
+  <a href="#/" class="logo" aria-label="StreamHub home">
+    <span class="logo-mark"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+    <span class="logo-text">StreamHub</span>
+  </a>
+  <form class="search" id="searchForm" role="search">
+    <label for="searchInput" class="sr-only">Search videos</label>
+    <input id="searchInput" type="search" placeholder="Search" autocomplete="off">
+    <button type="submit" aria-label="Search">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+    </button>
+  </form>
+  <div class="header-right">
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle light/dark theme"></button>
+    <div class="avatar-hdr" aria-label="Profile">RJ</div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar" aria-label="Primary">
+    <a class="nav-link" href="#/" data-nav="home">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg> Home
+    </a>
+    <a class="nav-link" href="#/subscriptions" data-nav="subscriptions">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg> Subscriptions
+    </a>
+    <a class="nav-link" href="#/liked" data-nav="liked">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg> Liked videos
+    </a>
+    <hr>
+    <p class="nav-title">About</p>
+    <p class="small">StreamHub is a YouTube-style front-end clone. Likes, subscriptions and comments are saved in this browser only.</p>
+  </nav>
+  <div class="backdrop" id="backdrop"></div>
+
+  <main id="app" tabindex="-1"></main>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ================= Data ================= */
+  const CATEGORIES = ["All", "Education", "Music", "Gaming", "Tech", "Science", "Travel", "Cooking"];
+
+  const VIDEOS = [
+    { id: "v1", title: "Building a Neural Network from Scratch in 20 Minutes", channel: "Ubiquitous Code", category: "Education", views: 1243000, ageDays: 12, duration: 1215, colors: ["#1e3a8a", "#7c3aed"], description: "We implement backpropagation, gradient descent and a tiny training loop in pure Python. No frameworks, no magic.\n\nChapters:\n0:00 Intro\n4:10 Forward pass\n11:32 Backprop\n18:40 Training" },
+    { id: "v2", title: "Lo-fi Beats to Refactor Code To", channel: "Lo-Fi Lab", category: "Music", views: 8720000, ageDays: 90, duration: 3600, colors: ["#0f766e", "#1e293b"], description: "Warm drums, soft keys and rain sounds for long coding sessions." },
+    { id: "v3", title: "Speedrunning a 2D Platformer With Zero Deaths", channel: "Pixel Arcade", category: "Gaming", views: 532000, ageDays: 4, duration: 847, colors: ["#b45309", "#dc2626"], description: "Attempt number 312. Route explained step by step." },
+    { id: "v4", title: "Why Your Laptop Battery Dies So Fast", channel: "Circuit Diaries", category: "Tech", views: 2104000, ageDays: 33, duration: 662, colors: ["#065f46", "#0ea5e9"], description: "We open a dead battery, measure its cells and explain the chemistry behind capacity fade." },
+    { id: "v5", title: "The Physics of Why the Sky Is Blue", channel: "Orbit Science", category: "Science", views: 3890000, ageDays: 210, duration: 541, colors: ["#0c4a6e", "#38bdf8"], description: "Rayleigh scattering explained with a simple tabletop experiment." },
+    { id: "v6", title: "48 Hours Exploring Lisbon on a Budget", channel: "Wander Frames", category: "Travel", views: 915000, ageDays: 19, duration: 1034, colors: ["#be185d", "#f59e0b"], description: "Trams, tiles, viewpoints and the best pastries under five euros." },
+    { id: "v7", title: "Perfect Sourdough in Three Steps", channel: "Kitchen Atlas", category: "Cooking", views: 1678000, ageDays: 60, duration: 486, colors: ["#78350f", "#fde68a"], description: "Starter, bulk ferment and bake. Hydration ratios included." },
+    { id: "v8", title: "Rust vs C++: Which Should You Learn in 2025?", channel: "Ubiquitous Code", category: "Tech", views: 678000, ageDays: 2, duration: 932, colors: ["#7f1d1d", "#f97316"], description: "A practical comparison of memory safety, tooling and job market realities." },
+    { id: "v9", title: "Synthwave Mix for Night Drives", channel: "Lo-Fi Lab", category: "Music", views: 3240000, ageDays: 150, duration: 2790, colors: ["#4c1d95", "#ec4899"], description: "Retro synths, gated reverb and a long drive through the neon." },
+    { id: "v10", title: "Retro Console Restoration: From Junk to Working", channel: "Pixel Arcade", category: "Gaming", views: 402000, ageDays: 28, duration: 1502, colors: ["#334155", "#a3e635"], description: "A cracked shell, dead capacitors and a lot of patience." },
+    { id: "v11", title: "How Vaccines Train Your Immune System", channel: "Orbit Science", category: "Science", views: 1120000, ageDays: 300, duration: 718, colors: ["#14532d", "#a7f3d0"], description: "Antigens, memory cells and why boosters exist." },
+    { id: "v12", title: "Hidden Mountain Villages of Northern Italy", channel: "Wander Frames", category: "Travel", views: 265000, ageDays: 8, duration: 1120, colors: ["#1e3a5f", "#86efac"], description: "Stone paths, alpine lakes and a bus schedule that requires faith." },
+    { id: "v13", title: "Ramen From Scratch: Broth, Noodles, Toppings", channel: "Kitchen Atlas", category: "Cooking", views: 948000, ageDays: 45, duration: 1290, colors: ["#9a3412", "#facc15"], description: "A full bowl of tonkotsu-style ramen made at home over two days." },
+    { id: "v14", title: "Typescript Generics Explained Visually", channel: "Ubiquitous Code", category: "Education", views: 214000, ageDays: 75, duration: 604, colors: ["#1d4ed8", "#06b6d4"], description: "Diagrams first, types second. Covers constraints and conditional types." },
+    { id: "v15", title: "Why Black Holes Don't Actually Suck Things In", channel: "Orbit Science", category: "Science", views: 1984000, ageDays: 14, duration: 893, colors: ["#111827", "#6366f1"], description: "Gravity is the same at a distance. The real story is about orbits." },
+    { id: "v16", title: "Building a Game Engine in C — Episode 1", channel: "Pixel Arcade", category: "Gaming", views: 176000, ageDays: 5, duration: 1865, colors: ["#831843", "#fb7185"], description: "Window, input and a fixed-timestep main loop." }
+  ];
+
+  /* ================= Persistence ================= */
+  const STORE = {
+    get(key, fallback) {
+      try { const raw = localStorage.getItem("sh:" + key); return raw ? JSON.parse(raw) : fallback; }
+      catch { return fallback; }
+    },
+    set(key, value) {
+      try { localStorage.setItem("sh:" + key, JSON.stringify(value)); } catch { /* storage unavailable */ }
+    }
+  };
+
+  const state = {
+    likes: STORE.get("likes", {}),          // videoId -> "like" | "dislike"
+    subs: STORE.get("subs", []),            // channel names
+    comments: STORE.get("comments", {}),    // videoId -> [{author, text, ts}]
+    theme: STORE.get("theme", "dark"),
+    category: "All"
+  };
+
+  /* ================= Helpers ================= */
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const app = $("#app");
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const ICONS = {
+    play: "M8 5v14l11-7z",
+    pause: "M6 19h4V5H6v14zm8-14v14h4V5h-4z",
+    volume: "M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z",
+    muted: "M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z",
+    fullscreen: "M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z",
+    thumbUp: "M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z",
+    thumbDown: "M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z",
+    share: "M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z",
+    sun: "M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2v-2H2v2zm18 0h2v-2h-2v2zM11 2v2h2V2h-2zm0 18v2h2v-2h-2zM5.99 4.58 4.58 5.99l1.41 1.41 1.41-1.41L5.99 4.58zm12.02 14.85-1.41 1.41 1.41 1.41 1.41-1.41-1.41-1.41zM19.42 4.58l-1.41 1.41 1.41 1.41 1.41-1.41-1.41-1.41zM4.58 18.36l-1.41 1.41 1.41 1.41 1.41-1.41-1.41-1.41z",
+    moon: "M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.07-.9-.1-1.36-.1z",
+    bell: "M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z",
+    comment: "M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z",
+    send: "M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"
+  };
+  const icon = (name, cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+
+  const hash = (str) => { let h = 0; for (const ch of str) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+  const avatarColor = (name) => `hsl(${hash(name) % 360} 65% 45%)`;
+
+  function fmtDuration(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+    const pad = (n) => String(n).padStart(2, "0");
+    return h ? `${h}:${pad(m)}:${pad(r)}` : `${m}:${pad(r)}`;
+  }
+  function fmtCount(n) {
+    if (n >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, "") + "B";
+    if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
+    if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K";
+    return String(n);
+  }
+  function fmtAge(days) {
+    if (days < 1) return "Today";
+    if (days < 2) return "1 day ago";
+    if (days < 30) return `${days} days ago`;
+    if (days < 60) return "1 month ago";
+    if (days < 365) return `${Math.floor(days / 30)} months ago`;
+    const y = Math.floor(days / 365);
+    return y === 1 ? "1 year ago" : `${y} years ago`;
+  }
+  const subsBase = (channel) => 15000 + (hash(channel) % 900000);
+  const likesBase = (v) => Math.round(v.views * 0.04);
+  const likeCount = (v) => likesBase(v) + (state.likes[v.id] === "like" ? 1 : 0) - (state.likes[v.id] === "dislike" ? 0 : 0);
+  const isSubscribed = (channel) => state.subs.includes(channel);
+
+  function toast(msg) {
+    document.querySelectorAll(".toast").forEach((t) => t.remove());
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.setAttribute("role", "status");
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2200);
+  }
+
+  /* ================= Theme / layout ================= */
+  function applyTheme() {
+    document.body.classList.toggle("light", state.theme === "light");
+    const btn = $("#themeBtn");
+    btn.innerHTML = icon(state.theme === "light" ? "moon" : "sun");
+    btn.setAttribute("aria-label", state.theme === "light" ? "Switch to dark theme" : "Switch to light theme");
+  }
+  const isMobile = () => window.matchMedia("(max-width: 899px)").matches;
+  function toggleSidebar() {
+    if (isMobile()) document.body.classList.toggle("drawer");
+    else document.body.classList.toggle("collapsed");
+  }
+  function closeDrawer() { document.body.classList.remove("drawer"); }
+
+  function setActiveNav(name) {
+    document.querySelectorAll("[data-nav]").forEach((a) => {
+      const on = a.dataset.nav === name;
+      a.classList.toggle("active", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+  }
+
+  /* ================= Templates ================= */
+  function cardHtml(v) {
+    return `
+      <a class="card" href="#/watch/${esc(v.id)}">
+        <div class="thumb" style="background:linear-gradient(135deg,${v.colors[0]},${v.colors[1]})">
+          <span class="thumb-title">${esc(v.title)}</span>
+          <span class="duration">${fmtDuration(v.duration)}</span>
+        </div>
+        <div class="card-meta">
+          <div class="avatar" style="background:${avatarColor(v.channel)}" aria-hidden="true">${esc(v.channel[0])}</div>
+          <div class="card-text">
+            <h3>${esc(v.title)}</h3>
+            <div class="meta-line">${esc(v.channel)}</div>
+            <div class="meta-line">${fmtCount(v.views)} views • ${fmtAge(v.ageDays)}</div>
+          </div>
+        </div>
+      </a>`;
+  }
+
+  function emptyHtml(title, text, href = "#/", linkText = "Back to home") {
+    return `<div class="empty"><h2>${esc(title)}</h2><p>${esc(text)}</p><p style="margin-top:12px"><a href="${href}">${esc(linkText)}</a></p></div>`;
+  }
+
+  /* ================= Pages ================= */
+  function renderList({ heading, list, chips = false, emptyTitle, emptyText }) {
+    const chipsHtml = chips
+      ? `<div class="chips" role="toolbar" aria-label="Filter by category">
+          ${CATEGORIES.map((c) => `<button class="chip ${c === state.category ? "active" : ""}" data-cat="${esc(c)}" aria-pressed="${c === state.category}">${esc(c)}</button>`).join("")}
+        </div>`
+      : "";
+    app.innerHTML = `
+      ${chipsHtml}
+      ${heading ? `<h1 class="page-head">${esc(heading)}</h1>` : ""}
+      ${list.length
+        ? `<section class="grid" aria-label="Videos">${list.map(cardHtml).join("")}</section>`
+        : emptyHtml(emptyTitle || "Nothing here yet", emptyText || "Try a different filter.")}`;
+
+    app.querySelectorAll("[data-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.category = btn.dataset.cat;
+        renderHome();
+      });
+    });
+  }
+
+  function renderHome() {
+    setActiveNav("home");
+    document.title = "StreamHub";
+    const list = VIDEOS.filter((v) => state.category === "All" || v.category === state.category);
+    renderList({ list, chips: true, emptyTitle: "No videos in this category", emptyText: "Pick another category above." });
+  }
+
+  function renderSearch(q) {
+    setActiveNav("");
+    document.title = `${q} – StreamHub`;
+    const needle = q.trim().toLowerCase();
+    const list = VIDEOS.filter((v) => v.title.toLowerCase().includes(needle) || v.channel.toLowerCase().includes(needle) || v.category.toLowerCase().includes(needle));
+    renderList({
+      heading: `Results for "${q}"`,
+      list,
+      emptyTitle: "No results found",
+      emptyText: `No videos match "${q}". Try different keywords.`
+    });
+  }
+
+  function renderSubscriptions() {
+    setActiveNav("subscriptions");
+    document.title = "Subscriptions – StreamHub";
+    if (!state.subs.length) {
+      app.innerHTML = emptyHtml("No subscriptions yet", "Subscribe to a channel and its new videos will appear here.");
+      return;
+    }
+    const list = VIDEOS.filter((v) => isSubscribed(v.channel));
+    renderList({ heading: "Subscriptions", list, emptyTitle: "No uploads yet", emptyText: "Your subscribed channels have not uploaded anything." });
+  }
+
+  function renderLiked() {
+    setActiveNav("liked");
+    document.title = "Liked videos – StreamHub";
+    const list = VIDEOS.filter((v) => state.likes[v.id] === "like");
+    renderList({ heading: "Liked videos", list, emptyTitle: "No liked videos", emptyText: "Videos you like will show up here." });
+  }
+
+  /* ================= Watch page & player ================= */
+  let player = null;
+
+  function renderWatch(id) {
+    setActiveNav("");
+    const v = VIDEOS.find((x) => x.id === id);
+    if (!v) {
+      document.title = "Video not found – StreamHub";
+      app.innerHTML = emptyHtml("Video unavailable", "This video may have been removed or the link is incorrect.");
+      return;
+    }
+    document.title = `${v.title} – StreamHub`;
+
+    const related = VIDEOS
+      .filter((x) => x.id !== v.id)
+      .sort((a, b) => (b.category === v.category) - (a.category === v.category))
+      .slice(0, 12);
+
+    app.innerHTML = `
+      <div class="watch">
+        <div>
+          <div class="player paused" id="playerBox">
+            <canvas id="playerCanvas" aria-label="Video playback surface"></canvas>
+            <div class="controls">
+              <div class="progress">
+                <input type="range" id="seek" min="0" max="1000" step="1" value="0" aria-label="Seek">
+              </div>
+              <div class="controls-row">
+                <button class="ctl-btn" id="btnPlay" aria-label="Play"></button>
+                <span class="time" id="timeText">0:00 / ${fmtDuration(v.duration)}</span>
+                <span class="spacer"></span>
+                <button class="ctl-btn" id="btnMute" aria-label="Mute"></button>
+                <input type="range" class="vol" id="vol" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+                <select class="speed" id="speed" aria-label="Playback speed">
+                  <option value="0.5">0.5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="1.25">1.25×</option>
+                  <option value="1.5">1.5×</option>
+                  <option value="2">2×</option>
+                </select>
+                <button class="ctl-btn" id="btnFull" aria-label="Fullscreen"></button>
+              </div>
+            </div>
+          </div>
+
+          <h1 class="w-title">${esc(v.title)}</h1>
+
+          <div class="w-row">
+            <div class="w-channel">
+              <div class="avatar" style="background:${avatarColor(v.channel)}" aria-hidden="true">${esc(v.channel[0])}</div>
+              <div>
+                <div class="name">${esc(v.channel)}</div>
+                <div class="sub-count" id="subCount"></div>
+              </div>
+              <button class="btn-subscribe" id="subBtn"></button>
+            </div>
+            <div class="w-actions" id="wActions"></div>
+          </div>
+
+          <div class="desc">
+            <div class="stats">${fmtCount(v.views)} views • ${fmtAge(v.ageDays)}</div>
+            ${esc(v.description)}
+          </div>
+
+          <section class="comments" aria-labelledby="commentsTitle">
+            <h3 id="commentsTitle"></h3>
+            <form class="comment-form" id="commentForm">
+              <label for="commentInput" class="sr-only">Add a comment</label>
+              <textarea id="commentInput" maxlength="500" placeholder="Add a comment…"></textarea>
+            </form>
+            <div id="commentList"></div>
+          </section>
+        </div>
+        <aside class="related" aria-label="Related videos">
+          ${related.map((r) => `
+            <a class="rel-card" href="#/watch/${esc(r.id)}">
+              <div class="rel-thumb" style="background:linear-gradient(135deg,${r.colors[0]},${r.colors[1]})">
+                <span class="thumb-title">${esc(r.title)}</span>
+                <span class="duration">${fmtDuration(r.duration)}</span>
+              </div>
+              <div class="rel-text">
+                <h4>${esc(r.title)}</h4>
+                <div class="meta-line">${esc(r.channel)}</div>
+                <div class="meta-line">${fmtCount(r.views)} views • ${fmtAge(r.ageDays)}</div>
+              </div>
+            </a>`).join("")}
+        </aside>
+      </div>`;
+
+    setupPlayer(v);
+    renderActions(v);
+    renderComments(v);
+  }
+
+  function setupPlayer(v) {
+    const box = $("#playerBox");
+    const canvas = $("#playerCanvas");
+    player = {
+      video: v, canvas, ctx: canvas.getContext("2d"),
+      current: 0, playing: false, muted: false, volume: 1, speed: 1,
+      last: 0, raf: 0, dragging: false, lastPlayingUI: null,
+      ui: {
+        box, seek: $("#seek"), play: $("#btnPlay"), time: $("#timeText"),
+        mute: $("#btnMute"), vol: $("#vol"), speed: $("#speed"), full: $("#btnFull")
+      }
+    };
+    const p = player;
+
+    p.ui.play.addEventListener("click", togglePlay);
+    canvas.addEventListener("click", togglePlay);
+    p.ui.mute.addEventListener("click", toggleMute);
+    p.ui.full.addEventListener("click", toggleFullscreen);
+    p.ui.vol.addEventListener("input", (e) => {
+      p.volume = Number(e.target.value);
+      p.muted = p.volume === 0;
+      updateUI(true);
+    });
+    p.ui.speed.addEventListener("change", (e) => { p.speed = Number(e.target.value); });
+    p.ui.seek.addEventListener("pointerdown", () => { p.dragging = true; });
+    p.ui.seek.addEventListener("pointerup", () => { p.dragging = false; });
+    p.ui.seek.addEventListener("input", (e) => {
+      p.current = (Number(e.target.value) / 1000) * p.video.duration;
+      updateUI(true);
+    });
+
+    updateUI(true);
+    p.raf = requestAnimationFrame(loop);
+  }
+
+  function stopPlayer() {
+    if (player) cancelAnimationFrame(player.raf);
+    player = null;
+  }
+
+  function togglePlay() {
+    if (!player) return;
+    const p = player;
+    if (!p.playing && p.current >= p.video.duration) p.current = 0;
+    p.playing = !p.playing;
+    updateUI(true);
+  }
+
+  function toggleMute() {
+    if (!player) return;
+    player.muted = !player.muted;
+    updateUI(true);
+  }
+
+  function toggleFullscreen() {
+    if (!player) return;
+    const el = player.ui.box;
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.();
+    } else {
+      el.requestFullscreen?.().catch(() => toast("Fullscreen is not available"));
+    }
+  }
+
+  function seekBy(seconds) {
+    if (!player) return;
+    player.current = Math.min(player.video.duration, Math.max(0, player.current + seconds));
+    updateUI(true);
+  }
+
+  function updateUI(force = false) {
+    const p = player;
+    if (!p) return;
+    const ui = p.ui;
+    const dur = p.video.duration;
+
+    if (!p.dragging) ui.seek.value = String(Math.round((p.current / dur) * 1000));
+    ui.time.textContent = `${fmtDuration(p.current)} / ${fmtDuration(dur)}`;
+    ui.seek.setAttribute("aria-valuetext", fmtDuration(p.current));
+
+    if (force || p.lastPlayingUI !== p.playing) {
+      ui.play.innerHTML = icon(p.playing ? "pause" : "play");
+      ui.play.setAttribute("aria-label", p.playing ? "Pause" : "Play");
+      ui.box.classList.toggle("paused", !p.playing);
+      p.lastPlayingUI = p.playing;
+    }
+
+    const effVol = p.muted ? 0 : p.volume;
+    ui.mute.innerHTML = icon(effVol === 0 ? "muted" : "volume");
+    ui.mute.setAttribute("aria-label", effVol === 0 ? "Unmute" : "Mute");
+    ui.vol.value = String(p.muted ? 0 : p.volume);
+    ui.seek.style.background = `linear-gradient(to right, var(--accent) ${(p.current / dur) * 100}%, rgba(255,255,255,.35) 0)`;
+    ui.full.innerHTML = icon("fullscreen");
+  }
+
+  function resizeCanvas(p) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.round(p.canvas.clientWidth * dpr);
+    const h = Math.round(p.canvas.clientHeight * dpr);
+    if (w && h && (p.canvas.width !== w || p.canvas.height !== h)) {
+      p.canvas.width = w;
+      p.canvas.height = h;
+    }
+  }
+
+  function drawFrame(p) {
+    const { ctx, canvas, video } = p;
+    const w = canvas.width, h = canvas.height;
+    if (!w || !h) return;
+    const t = p.current;
+
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, video.colors[0]);
+    g.addColorStop(1, video.colors[1]);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    for (let i = 0; i < 5; i++) {
+      const x = w * (0.5 + 0.35 * Math.sin(t * 0.4 + i * 1.7));
+      const y = h * (0.5 + 0.3 * Math.cos(t * 0.3 + i * 2.3));
+      const r = Math.min(w, h) * (0.14 + 0.05 * (i / 4));
+      const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
+      rg.addColorStop(0, "rgba(255,255,255,0.18)");
+      rg.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    ctx.font = `600 ${Math.round(h * 0.06)}px Roboto, Arial, sans-serif`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.shadowColor = "rgba(0,0,0,.4)";
+    ctx.shadowBlur = 12;
+    ctx.fillText(video.title, w * 0.04, h * 0.05, w * 0.92);
+    ctx.shadowBlur = 0;
+
+    if (!p.playing) {
+      const r = Math.min(w, h) * 0.09;
+      ctx.fillStyle = "rgba(0,0,0,0.55)";
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.moveTo(w / 2 - r * 0.3, h / 2 - r * 0.45);
+      ctx.lineTo(w / 2 - r * 0.3, h / 2 + r * 0.45);
+      ctx.lineTo(w / 2 + r * 0.45, h / 2);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  function loop(ts) {
+    const p = player;
+    if (!p) return;
+    const dt = p.last ? Math.min((ts - p.last) / 1000, 0.25) : 0;
+    p.last = ts;
+
+    if (p.playing) {
+      p.current += dt * p.speed;
+      if (p.current >= p.video.duration) {
+        p.current = p.video.duration;
+        p.playing = false;
+        toast("Playback finished. Press play to replay.");
+      }
+    }
+
+    resizeCanvas(p);
+    drawFrame(p);
+    updateUI();
+    p.raf = requestAnimationFrame(loop);
+  }
+
+  function renderActions(v) {
+    const wrap = $("#wActions");
+    if (!wrap) return;
+    const liked = state.likes[v.id];
+    wrap.innerHTML = `
+      <div class="pill" role="group" aria-label="Rate video">
+        <button id="likeBtn" class="${liked === "like" ? "on" : ""}" aria-pressed="${liked === "like"}" aria-label="Like">
+          ${icon("thumbUp")}<span>${fmtCount(likeCount(v))}</span>
+        </button>
+        <span class="divider"></span>
+        <button id="dislikeBtn" class="${liked === "dislike" ? "on" : ""}" aria-pressed="${liked === "dislike"}" aria-label="Dislike">
+          ${icon("thumbDown")}
+        </button>
+      </div>
+      <button class="btn-round" id="shareBtn">${icon("share")}<span>Share</span></button>`;
+
+    $("#likeBtn").addEventListener("click", () => setRating(v, "like"));
+    $("#dislikeBtn").addEventListener("click", () => setRating(v, "dislike"));
+    $("#shareBtn").addEventListener("click", shareVideo);
+
+    const subBtn = $("#subBtn");
+    const subbed = isSubscribed(v.channel);
+    subBtn.className = `btn-subscribe ${subbed ? "on" : ""}`;
+    subBtn.textContent = subbed ? "Subscribed" : "Subscribe";
+    subBtn.setAttribute("aria-pressed", String(subbed));
+    subBtn.onclick = () => toggleSubscribe(v);
+    $("#subCount").textContent = `${fmtCount(subsBase(v.channel) + (subbed ? 1 : 0))} subscribers`;
+  }
+
+  function setRating(v, kind) {
+    const current = state.likes[v.id];
+    if (current === kind) delete state.likes[v.id];
+    else state.likes[v.id] = kind;
+    STORE.set("likes", state.likes);
+    renderActions(v);
+    if (state.likes[v.id] === "like") toast("Added to liked videos");
+  }
+
+  function toggleSubscribe(v) {
+    if (isSubscribed(v.channel)) {
+      state.subs = state.subs.filter((c) => c !== v.channel);
+      toast(`Unsubscribed from ${v.channel}`);
+    } else {
+      state.subs.push(v.channel);
+      toast(`Subscribed to ${v.channel}`);
+    }
+    STORE.set("subs", state.subs);
+    renderActions(v);
+  }
+
+  async function shareVideo() {
+    const url = location.href.split("#")[0] + "#/watch/" + currentVideoId();
+    try {
+      await navigator.clipboard.writeText(url);
+      toast("Link copied to clipboard");
+    } catch {
+      toast(url);
+    }
+  }
+  function currentVideoId() {
+    return (location.hash.match(/^#\/watch\/([^/?]+)/) || [])[1] || "";
+  }
+
+  /* ---------- Comments ---------- */
+  const SEED_AUTHORS = ["Maya Chen", "Dev_Ops_Sam", "Lena", "Tomas R."];
+  const SEED_TEXTS = [
+    "Clear explanation, thanks for sharing!",
+    "Subscribed. More like this please.",
+    "The pacing on this one is perfect.",
+    "Would love a follow-up on this topic."
+  ];
+
+  function renderComments(v) {
+    const title = $("#commentsTitle");
+    const list = $("#commentList");
+    if (!title || !list) return;
+
+    const userComments = state.comments[v.id] || [];
+    const offset = hash(v.id) % 4;
+    const seeds = [0, 1, 2].map((i) => ({
+      author: SEED_AUTHORS[(i + offset) % 4],
+      text: SEED_TEXTS[(i + offset) % 4],
+      ts: 0
+    }));
+    const all = [...userComments.slice().reverse(), ...seeds];
+
+    title.textContent = `${all.length} Comments`;
+    list.innerHTML = all.map((c) => `
+      <div class="comment">
+        <div class="avatar" style="background:${avatarColor(c.author)};width:32px;height:32px;font-size:13px" aria-hidden="true">${esc(c.author[0])}</div>
+        <div class="c-body">
+          <div class="c-author">${esc(c.author)}${c.ts ? `<span>${new Date(c.ts).toLocaleDateString()}</span>` : ""}</div>
+          <div class="c-text">${esc(c.text)}</div>
+        </div>
+      </div>`).join("");
+
+    const form = $("#commentForm");
+    const input = $("#commentInput");
+    form.innerHTML = `
+      <div style="flex:1;min-width:0">
+        <textarea id="commentInput" maxlength="500" placeholder="Add a comment…" aria-label="Add a comment"></textarea>
+        <div class="comment-actions" id="commentActions" hidden>
+          <button type="button" class="btn-ghost" id="cancelComment">Cancel</button>
+          <button type="submit" class="btn-primary" id="postComment" disabled>Comment</button>
+        </div>
+      </div>`;
+    const ta = $("#commentInput");
+    const actions = $("#commentActions");
+    const post = $("#postComment");
+    const cancel = $("#cancelComment");
+
+    const sync = () => {
+      const has = ta.value.trim().length > 0;
+      actions.hidden = !(has || document.activeElement === ta);
+      post.disabled = !has;
+    };
+    ta.addEventListener("focus", sync);
+    ta.addEventListener("input", sync);
+    ta.addEventListener("blur", () => setTimeout(sync, 150));
+    cancel.addEventListener("click", () => { ta.value = ""; ta.blur(); sync(); });
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const text = ta.value.trim();
+      if (!text) return;
+      const entry = { author: "You", text: text.slice(0, 500), ts: Date.now() };
+      state.comments[v.id] = [...(state.comments[v.id] || []), entry];
+      STORE.set("comments", state.comments);
+      toast("Comment posted");
+      renderComments(v);
+    };
+    void input;
+    sync();
+  }
+
+  /* ================= Router ================= */
+  function route() {
+    stopPlayer();
+    closeDrawer();
+    const raw = location.hash.replace(/^#/, "") || "/";
+    const [pathPart, qs = ""] = raw.split("?");
+    const parts = pathPart.split("/").filter(Boolean).map(decodeURIComponent);
+    const params = new URLSearchParams(qs);
+    const page = parts[0] || "home";
+
+    window.scrollTo(0, 0);
+    const searchInput = $("#searchInput");
+
+    switch (page) {
+      case "watch": renderWatch(parts[1] || ""); break;
+      case "search": {
+        const q = (params.get("q") || "").trim();
+        if (searchInput) searchInput.value = q;
+        if (!q) { location.hash = "#/"; return; }
+        renderSearch(q);
+        break;
+      }
+      case "subscriptions": renderSubscriptions(); break;
+      case "liked": renderLiked(); break;
+      default: renderHome();
+    }
+    if (page !== "search" && searchInput) searchInput.value = "";
+    app.focus({ preventScroll: true });
+  }
+
+  /* ================= Global events ================= */
+  $("#menuBtn").addEventListener("click", toggleSidebar);
+  $("#backdrop").addEventListener("click", closeDrawer);
+  $("#themeBtn").addEventListener("click", () => {
+    state.theme = state.theme === "light" ? "dark" : "light";
+    STORE.set("theme", state.theme);
+    applyTheme();
+  });
+  $("#searchForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const q = $("#searchInput").value.trim();
+    location.hash = q ? `#/search?q=${encodeURIComponent(q)}` : "#/";
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (!player) return;
+    const t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) {
+      if (!(t.type === "range")) return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.key) {
+      case " ":
+      case "k": e.preventDefault(); togglePlay(); break;
+      case "ArrowLeft": e.preventDefault(); seekBy(-5); break;
+      case "ArrowRight": e.preventDefault(); seekBy(5); break;
+      case "j": seekBy(-10); break;
+      case "l": seekBy(10); break;
+      case "m": toggleMute(); break;
+      case "f": toggleFullscreen(); break;
+    }
+  });
+
+  window.addEventListener("hashchange", route);
+  window.addEventListener("resize", () => { if (!isMobile()) closeDrawer(); });
+
+  /* ================= Boot ================= */
+  document.body.classList.remove("collapsed-init");
+  if (isMobile()) document.body.classList.remove("collapsed");
+  applyTheme();
+  route();
+})();
+</script>
+</body>
+</html>
