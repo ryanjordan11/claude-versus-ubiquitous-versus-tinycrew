@@ -46,6 +46,8 @@ Logs and reports are in [`runs/2026-12-07/logs/`](runs/2026-12-07/logs/) and [`r
 
 **[Watch today's screen recording on YouTube →](https://youtu.be/SEcVo5GhkK4)**
 
+**Reproducing the results:** use [tinycrew.vercel.app](https://tinycrew.vercel.app) for Tiny Crew and [ubiquitousai.dev](https://www.ubiquitousai.dev/) for Ubiquitous. The [Rock Benchmark](https://rockbench.dev) was not used for every test, only some.
+
 ## Watch the test: December 6, 2026
 
 [![CLAUDE VS TINY CREW VS UBIQUITOUS (video)](https://img.youtube.com/vi/9i285IiSSLc/maxresdefault.jpg)](https://youtu.be/9i285IiSSLc)

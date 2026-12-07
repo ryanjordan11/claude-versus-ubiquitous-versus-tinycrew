@@ -12,6 +12,10 @@ The reports name the tools **Claude** (Claude Code and Claude Desktop chat, API 
 
 The December 6 screen recording is [here](https://youtu.be/9i285IiSSLc).
 
+## Reproducing the results
+
+To reproduce the December 7 results, use [tinycrew.vercel.app](https://tinycrew.vercel.app) for Tiny Crew and [ubiquitousai.dev](https://www.ubiquitousai.dev/) for Ubiquitous. The [Rock Benchmark](https://rockbench.dev) was not used for every test, only some.
+
 ## Test 1: Same prompt, timing comparison (16:04 to 16:24)
 
 Call windows are the ones listed in [`reports/timing-comparison-same-prompt-three-tools.md`](reports/timing-comparison-same-prompt-three-tools.md).
