@@ -40,7 +40,13 @@ Details and file list: [`runs/2026-12-07/`](runs/2026-12-07/README.md). Totals a
 
 Logs and reports are in [`runs/2026-12-07/logs/`](runs/2026-12-07/logs/) and [`runs/2026-12-07/reports/`](runs/2026-12-07/reports/).
 
-## Watch the test
+### Watch the test: December 7, 2026
+
+[![Claude vs Tiny Crew vs Ubiquitous Test #claude #claudecode (video)](https://img.youtube.com/vi/SEcVo5GhkK4/maxresdefault.jpg)](https://youtu.be/SEcVo5GhkK4)
+
+**[Watch today's screen recording on YouTube →](https://youtu.be/SEcVo5GhkK4)**
+
+## Watch the test: December 6, 2026
 
 [![CLAUDE VS TINY CREW VS UBIQUITOUS (video)](https://img.youtube.com/vi/9i285IiSSLc/maxresdefault.jpg)](https://youtu.be/9i285IiSSLc)
 

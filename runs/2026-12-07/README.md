@@ -4,6 +4,14 @@ Today's logs and reports, added next to the December 6 run ([`data/detail-16.csv
 
 The reports name the tools **Claude** (Claude Code and Claude Desktop chat, API key `claude`, claude-haiku-5-5), **Tiny Crew** (API key `tiny crew1`, Luna 5.6) and **Ubiquitous** (API key `new`, run on both Haiku 5.5 and Luna 5.6).
 
+## Watch the test: December 7, 2026
+
+[![Claude vs Tiny Crew vs Ubiquitous Test #claude #claudecode (video)](https://img.youtube.com/vi/SEcVo5GhkK4/maxresdefault.jpg)](https://youtu.be/SEcVo5GhkK4)
+
+**[Watch today's screen recording on YouTube →](https://youtu.be/SEcVo5GhkK4)**
+
+The December 6 screen recording is [here](https://youtu.be/9i285IiSSLc).
+
 ## Test 1: Same prompt, timing comparison (16:04 to 16:24)
 
 Call windows are the ones listed in [`reports/timing-comparison-same-prompt-three-tools.md`](reports/timing-comparison-same-prompt-three-tools.md).
