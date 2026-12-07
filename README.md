@@ -21,6 +21,16 @@ Derived from those totals (724,767 ÷ 10,996 ≈ 65.9, and 724,767 ÷ 16,055 ≈
 
 Details and file list: [`runs/2026-12-07/`](runs/2026-12-07/README.md). Totals are summed from the newest log export, [`runs/2026-12-07/logs/detail-export-d-through-17-44-38-complete.csv`](runs/2026-12-07/logs/detail-export-d-through-17-44-38-complete.csv).
 
+### Reproduce today's test
+
+Use these three sites to run the same tests yourself:
+
+- **Tiny Crew:** [tinycrew.vercel.app](https://tinycrew.vercel.app)
+- **Ubiquitous AI:** [ubiquitousai.dev](https://www.ubiquitousai.dev/)
+- **Claude:** [Claude Code](https://claude.com/product/claude-code)
+
+The [Rock Benchmark](https://rockbench.dev) was not used for every test, only some.
+
 ### Same prompt, timing comparison (16:04 to 16:24)
 
 | Run | Calls | Input | Output | Total |
@@ -45,8 +55,6 @@ Logs and reports are in [`runs/2026-12-07/logs/`](runs/2026-12-07/logs/) and [`r
 [![Claude vs Tiny Crew vs Ubiquitous Test #claude #claudecode (video)](https://img.youtube.com/vi/SEcVo5GhkK4/maxresdefault.jpg)](https://youtu.be/SEcVo5GhkK4)
 
 **[Watch today's screen recording on YouTube →](https://youtu.be/SEcVo5GhkK4)**
-
-**Reproducing the results:** use [tinycrew.vercel.app](https://tinycrew.vercel.app) for Tiny Crew and [ubiquitousai.dev](https://www.ubiquitousai.dev/) for Ubiquitous, and [Claude Code](https://claude.com/product/claude-code) for the Claude runs. The [Rock Benchmark](https://rockbench.dev) was not used for every test, only some.
 
 ## Watch the test: December 6, 2026
 
