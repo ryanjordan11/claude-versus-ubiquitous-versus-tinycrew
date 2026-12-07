@@ -14,7 +14,7 @@ The December 6 screen recording is [here](https://youtu.be/9i285IiSSLc).
 
 ## Reproducing the results
 
-To reproduce the December 7 results, use [tinycrew.vercel.app](https://tinycrew.vercel.app) for Tiny Crew and [ubiquitousai.dev](https://www.ubiquitousai.dev/) for Ubiquitous. The [Rock Benchmark](https://rockbench.dev) was not used for every test, only some.
+To reproduce the December 7 results, use [tinycrew.vercel.app](https://tinycrew.vercel.app) for Tiny Crew and [ubiquitousai.dev](https://www.ubiquitousai.dev/) for Ubiquitous, and Claude Code for the Claude runs. The [Rock Benchmark](https://rockbench.dev) was not used for every test, only some.
 
 ## Test 1: Same prompt, timing comparison (16:04 to 16:24)
 
