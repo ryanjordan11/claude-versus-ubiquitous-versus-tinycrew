@@ -1,5 +1,19 @@
 # Claude vs Ubiquitous AI vs TinyCrew
 
+## Same-prompt outputs
+
+Three landing pages produced from the same prompt. Click a screenshot to open the live page.
+
+| Ubiquitous AI — Synapse Labs | TinyCrew — Obsidian Labs | Claude — Meridian AI Lab |
+| :---: | :---: | :---: |
+| [![Ubiquitous AI — Synapse Labs](assets/ubiquitous-output.png)](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/ubiquitous-output.html) | [![TinyCrew — Obsidian Labs](assets/tinycrew-output.png)](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/tinycrew-output.html) | [![Claude — Meridian AI Lab](assets/claude-output.png)](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/claude-output.html) |
+| [Live page](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/ubiquitous-output.html) · [HTML](site/ubiquitous-output.html) | [Live page](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/tinycrew-output.html) · [HTML](site/tinycrew-output.html) | [Live page](https://ryanjordan11.github.io/claude-versus-ubiquitous-versus-tinycrew/site/claude-output.html) · [HTML](site/claude-output.html) |
+
+
+
+
+
+
 ![Token totals from the usage log](assets/token-totals.png)
 
 **Same prompt. Blind test.** Exact token counts from Ryan Jordan's run. Totals come from [`data/detail-16.csv`](data/detail-16.csv) (the original export was named `detail (16).csv`), December 6, 2026 run.
